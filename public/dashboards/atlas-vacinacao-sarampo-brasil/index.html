@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas de Lacunas Vacinais — Tríplice Viral | Luanda Rodrigues</title>
+<meta name="description" content="Triagem municipal de lacuna de cobertura da tríplice viral no Brasil, 2015-2022, com 5.570 municípios e camada explícita de qualidade do dado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1eb;--ink:#090909;--muted:#6d6860;--line:rgba(9,9,9,.14);--card:rgba(255,252,246,.72);--sage:#c7d6cb;--warm:#e7ded1;--alert:#9c3b28;--d1:#2f5d4f;--d2:#9c3b28}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.55;
+ background:radial-gradient(circle at 18% 6%,rgba(199,214,203,.55),transparent 30%),radial-gradient(circle at 92% 2%,rgba(231,222,209,.7),transparent 24%),var(--bg)}
+main{width:min(1180px,calc(100% - 32px));margin:0 auto;padding-bottom:96px}
+.kicker{font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:11px;color:var(--muted)}
+.display{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.045em;line-height:1.02}
+header{padding:clamp(56px,8vw,104px) 0 40px}
+h1{margin:14px 0 0;font-size:clamp(38px,6vw,68px)}
+.sub{max-width:62ch;margin:18px 0 0;font-size:17px;color:#2b2824}
+.src{margin-top:22px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);line-height:1.8}
+.glass{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(16px);box-shadow:0 24px 80px rgba(9,9,9,.07);border-radius:18px}
+section{margin-top:56px;scroll-margin-top:20px}
+h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.03em;margin:0 0 6px}
+.lead{max-width:70ch;color:#2b2824;margin:0 0 24px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.fig{padding:22px}
+.fig .n{font-family:'Instrument Serif',serif;font-size:clamp(34px,4.6vw,46px);line-height:1;letter-spacing:-.04em}
+.fig .l{margin-top:10px;font-size:13px;color:var(--muted)}
+.fig.bad .n{color:var(--alert)}
+.panel{padding:26px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;position:sticky;top:0;background:#faf8f3}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:rgba(255,253,249,.6)}
+.flag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(156,59,40,.1);color:var(--alert);border:1px solid rgba(156,59,40,.25)}
+.ok{color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:10.5px}
+input[type=search]{width:100%;max-width:380px;padding:11px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.5);font:inherit;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.note{font-size:13.5px;color:var(--muted);margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+ul.lim{margin:0;padding-left:20px;color:#2b2824}
+ul.lim li{margin-bottom:9px}
+.legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-top:8px;font-family:'IBM Plex Mono',monospace}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:6px}
+a.back{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+a.back:hover{color:var(--ink)}
+.warn{border-left:3px solid var(--alert);padding:14px 18px;background:rgba(156,59,40,.05);border-radius:0 12px 12px 0;font-size:14px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="/">← Luanda Rodrigues</a>
+  <div class="kicker" style="margin-top:28px">Saúde pública · Cobertura vacinal · Triagem municipal</div>
+  <h1 class="display">Atlas de lacunas vacinais<br>da tríplice viral</h1>
+  <p class="sub">O Brasil segue sem circulação endêmica de sarampo, mas a proteção coletiva depende de cobertura municipal. Este painel organiza oito anos de cobertura de tríplice viral por município e aponta onde a lacuna até a meta se acumulou. Não é previsão de surto nem escore de risco: é uma triagem de cobertura, com as premissas à vista.</p>
+  <div class="src" id="fonte"></div>
+</header>
+
+<section id="numeros">
+  <h2>O retrato</h2>
+  <p class="lead">A primeira dose caiu e se recuperou em parte. A segunda, que é a que fecha a suscetibilidade ao sarampo, não se recuperou.</p>
+  <div class="figs" id="figs"></div>
+</section>
+
+<section id="serie">
+  <div class="glass panel">
+    <h2>Oito anos de cobertura</h2>
+    <p class="lead">Mediana municipal de cobertura, por dose e ano. A linha tracejada é a meta de 95% do PNI.</p>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--d1)"></span>Tríplice viral D1</span>
+      <span><span class="sw" style="background:var(--d2)"></span>Tríplice viral D2</span>
+      <span><span class="sw" style="background:#b9b3a8"></span>Meta 95%</span>
+    </div>
+    <p class="note" id="serie-nota"></p>
+  </div>
+</section>
+
+<section id="uf">
+  <div class="glass panel">
+    <h2>Onde o déficit se acumulou</h2>
+    <p class="lead">Déficit acumulado é a média, ao longo de 2015 a 2022, dos pontos percentuais que faltaram para a meta. Unidades da federação ordenadas pela mediana dos seus municípios.</p>
+    <div class="scroll"><table id="tbl-uf"></table></div>
+  </div>
+</section>
+
+<section id="fila">
+  <div class="glass panel">
+    <h2>Fila de revisão municipal</h2>
+    <p class="lead">Ordenação lexicográfica, sem somar pesos: primeiro o déficit acumulado, depois a lacuna de 2022, depois a desistência entre a primeira e a segunda dose. Municípios com registro implausível entram na fila sinalizados, nunca silenciosamente.</p>
+    <div class="row">
+      <input type="search" id="busca" placeholder="Filtrar por município, UF ou código IBGE" aria-label="Filtrar municípios">
+      <span class="note" id="contagem" style="margin:0"></span>
+    </div>
+    <div class="scroll"><table id="tbl-mun"></table></div>
+    <p class="note">Mostrando os primeiros 400 resultados do filtro. A triagem completa dos 5.570 municípios está no CSV: <a href="data/triagem_cobertura_municipal.csv" style="color:var(--ink)">triagem_cobertura_municipal.csv</a>.</p>
+  </div>
+</section>
+
+<section id="qualidade">
+  <div class="glass panel">
+    <h2>A camada de qualidade do dado</h2>
+    <p class="lead">Parte do que parece lacuna é registro ruim, e tratar as duas coisas como a mesma produz uma lista de prioridade errada. Por isso cada município carrega o próprio alerta.</p>
+    <div class="two">
+      <div>
+        <p style="margin-top:0">Três padrões aparecem com frequência e invalidam a leitura direta do número:</p>
+        <ul class="lim">
+          <li><strong>Cobertura zerada</strong> em um ano isolado, cercada de anos normais, que indica falha de transmissão do registro e não ausência de vacinação.</li>
+          <li><strong>Cobertura acima de 150%</strong>, efeito de denominador populacional estimado, comum em município pequeno e em município que vacina residentes de fora.</li>
+          <li><strong>Ano sem registro</strong>, que não é o mesmo que cobertura baixa e não pode entrar na média como zero.</li>
+        </ul>
+      </div>
+      <div><div class="scroll" style="max-height:300px"><table id="tbl-flag"></table></div></div>
+    </div>
+    <div class="warn" id="aviso-datasus"></div>
+  </div>
+</section>
+
+<section id="metodo">
+  <div class="glass panel">
+    <h2>Método e limites</h2>
+    <div class="two">
+      <div>
+        <p style="margin-top:0"><strong>O que o painel faz.</strong> Compara a cobertura registrada de cada município com a meta de 95% do PNI, ano a ano, e mede quanto faltou em média ao longo do período. Separa a primeira da segunda dose, porque a desistência entre elas é um problema próprio. Sinaliza registro implausível em vez de descartá-lo.</p>
+        <p><strong>Por que a série vai até 2022.</strong> É o último ano da base de cobertura do TabNet. A cobertura de 2023 em diante migrou para os painéis baseados na RNDS, com outra metodologia de cálculo por indivíduo. Misturar as duas séries produziria uma tendência artificial.</p>
+      </div>
+      <div>
+        <p style="margin-top:0"><strong>O que o painel não faz.</strong></p>
+        <ul class="lim">
+          <li>Não estima risco de surto. Isso exigiria vigilância de casos, casos em municípios vizinhos, rotas de importação, mobilidade e validação contra desfecho observado.</li>
+          <li>Não corrige o denominador populacional, que é estimado e explica boa parte das coberturas acima de 100%.</li>
+          <li>Não substitui busca ativa local. A fila diz onde olhar primeiro, não o que encontrar.</li>
+        </ul>
+        <p><strong>Reprodutibilidade.</strong> Extração, parsing, regras de triagem e exportação estão no repositório, com os mesmos arquivos que alimentam este painel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const BASE = "data/";
+const fmt = n => n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", {maximumFractionDigits: 2});
+const pp = n => n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ""; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length === head.length)
+             .map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+
+const UF_DE = {11:"RO",12:"AC",13:"AM",14:"RR",15:"PA",16:"AP",17:"TO",21:"MA",22:"PI",23:"CE",24:"RN",25:"PB",26:"PE",27:"AL",28:"SE",29:"BA",31:"MG",32:"ES",33:"RJ",35:"SP",41:"PR",42:"SC",43:"RS",50:"MS",51:"MT",52:"GO",53:"DF"};
+
+function chart(resumo) {
+  const anos = Object.keys(resumo.serie_d1);
+  const W = 860, H = 330, pad = {t: 20, r: 20, b: 36, l: 46};
+  const x = i => pad.l + i * (W - pad.l - pad.r) / (anos.length - 1);
+  const y = v => pad.t + (100 - v) * (H - pad.t - pad.b) / 60;   // escala 40..100
+  const linha = (serie, cor) => {
+    const pts = anos.map((a, i) => `${x(i)},${y(Math.max(40, serie[a].mediana))}`).join(" ");
+    const dots = anos.map((a, i) => `<circle cx="${x(i)}" cy="${y(Math.max(40, serie[a].mediana))}" r="4" fill="${cor}"/>`).join("");
+    return `<polyline points="${pts}" fill="none" stroke="${cor}" stroke-width="2.5" stroke-linejoin="round"/>${dots}`;
+  };
+  const rotulos = (serie, cor, dy) => anos.map((a, i) =>
+    `<text x="${x(i)}" y="${y(Math.max(40, serie[a].mediana)) + dy}" font-size="11" text-anchor="middle" fill="${cor}" font-family="IBM Plex Mono,monospace">${serie[a].mediana.toFixed(0)}</text>`).join("");
+  const grade = [50, 60, 70, 80, 90, 100].map(v =>
+    `<line x1="${pad.l}" y1="${y(v)}" x2="${W - pad.r}" y2="${y(v)}" stroke="rgba(9,9,9,.08)"/>
+     <text x="${pad.l - 8}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#6d6860" font-family="IBM Plex Mono,monospace">${v}</text>`).join("");
+  const eixoX = anos.map((a, i) =>
+    `<text x="${x(i)}" y="${H - 12}" font-size="11" text-anchor="middle" fill="#6d6860" font-family="IBM Plex Mono,monospace">${a}</text>`).join("");
+  document.getElementById("chart").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Mediana municipal de cobertura por ano">
+      ${grade}
+      <line x1="${pad.l}" y1="${y(95)}" x2="${W - pad.r}" y2="${y(95)}" stroke="#b9b3a8" stroke-width="1.5" stroke-dasharray="5 4"/>
+      ${linha(resumo.serie_d1, "#2f5d4f")}${linha(resumo.serie_d2, "#9c3b28")}
+      ${rotulos(resumo.serie_d1, "#2f5d4f", -12)}${rotulos(resumo.serie_d2, "#9c3b28", 20)}
+      ${eixoX}
+    </svg>`;
+}
+
+function tabela(el, cols, linhas) {
+  el.innerHTML = `<thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}">${c.rotulo}</th>`).join("")}</tr></thead>` +
+    `<tbody>${linhas.map(r => `<tr>${cols.map(c => `<td class="${c.num ? "num" : ""}">${c.get(r)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+
+(async function () {
+  const [resumo, csv] = await Promise.all([
+    fetch(BASE + "resumo_nacional.json").then(r => r.json()),
+    fetch(BASE + "triagem_cobertura_municipal.csv").then(r => r.text()),
+  ]);
+  const mun = parseCSV(csv).map(r => ({
+    ...r,
+    uf: UF_DE[+r.cod_ibge.slice(0, 2)] || "",
+    d1: r.d1_2022 === "" ? null : +r.d1_2022,
+    d2: r.d2_2022 === "" ? null : +r.d2_2022,
+    deficit: r.deficit_acumulado_pp === "" ? null : +r.deficit_acumulado_pp,
+    desist: r.desistencia_d1_d2_pp === "" ? null : +r.desistencia_d1_d2_pp,
+    anos: +r.anos_abaixo_da_meta,
+    alerta: r.qualidade_do_dado !== "sem alerta",
+  }));
+
+  const d1_22 = resumo.serie_d1["2022"], d2_22 = resumo.serie_d2["2022"];
+  document.getElementById("fonte").innerHTML =
+    `FONTE: ${resumo.fonte}<br>PERÍODO: ${resumo.periodo} · ${fmt(resumo.municipios)} municípios · extraído em ${resumo.extraido_em}`;
+
+  document.getElementById("figs").innerHTML = [
+    ["", fmt(resumo.municipios), "municípios na triagem, cobertura de tríplice viral ano a ano"],
+    ["bad", fmt(d2_22.abaixo_meta), `municípios abaixo da meta na segunda dose em 2022, de ${fmt(d2_22.municipios_com_dado)} com registro`],
+    ["bad", fmt(resumo.nunca_abaixo), "municípios que nunca ficaram abaixo da meta na primeira dose em oito anos"],
+    ["", fmt(resumo.com_alerta_de_qualidade), "municípios com ao menos um registro implausível, sinalizado e não descartado"],
+  ].map(([cls, n, l]) => `<div class="glass fig ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+  chart(resumo);
+  document.getElementById("serie-nota").textContent =
+    `A mediana da primeira dose vai de ${pp(resumo.serie_d1["2015"].mediana)}% em 2015 a ${pp(resumo.serie_d1["2021"].mediana)}% em 2021 e volta a ${pp(d1_22.mediana)}% em 2022. A segunda dose sai de ${pp(resumo.serie_d2["2015"].mediana)}% e termina em ${pp(d2_22.mediana)}%, sem recuperação. Municípios abaixo da meta na segunda dose: ${fmt(resumo.serie_d2["2015"].abaixo_meta)} em 2015, ${fmt(d2_22.abaixo_meta)} em 2022.`;
+
+  tabela(document.getElementById("tbl-uf"), [
+    {rotulo: "UF", get: r => r.uf},
+    {rotulo: "Municípios", num: 1, get: r => fmt(r.municipios)},
+    {rotulo: "Déficit mediano (p.p.)", num: 1, get: r => pp(r.deficit_mediano_pp)},
+    {rotulo: "Abaixo da meta D1 2022", num: 1, get: r => `${pp(r.pct_abaixo_d1)}%`},
+    {rotulo: "Abaixo da meta D2 2022", num: 1, get: r => `${pp(r.pct_abaixo_d2)}%`},
+  ], resumo.por_uf);
+
+  const colsMun = [
+    {rotulo: "#", num: 1, get: r => r.ordem_revisao},
+    {rotulo: "Município", get: r => `${r.municipio} <span class="ok">${r.uf}</span>`},
+    {rotulo: "Déficit acum. (p.p.)", num: 1, get: r => pp(r.deficit)},
+    {rotulo: "D1 2022", num: 1, get: r => r.d1 === null ? "—" : pp(r.d1) + "%"},
+    {rotulo: "D2 2022", num: 1, get: r => r.d2 === null ? "—" : pp(r.d2) + "%"},
+    {rotulo: "Anos abaixo", num: 1, get: r => `${r.anos}/8`},
+    {rotulo: "Qualidade", get: r => r.alerta ? `<span class="flag">revisar registro</span>` : `<span class="ok">sem alerta</span>`},
+  ];
+  const tb = document.getElementById("tbl-mun"), cont = document.getElementById("contagem");
+  function render(filtro) {
+    const f = (filtro || "").trim().toLowerCase();
+    const sel = f ? mun.filter(r => (r.municipio + " " + r.uf + " " + r.cod_ibge).toLowerCase().includes(f)) : mun;
+    tabela(tb, colsMun, sel.slice(0, 400));
+    cont.textContent = `${fmt(sel.length)} municípios no filtro`;
+  }
+  render("");
+  document.getElementById("busca").addEventListener("input", e => render(e.target.value));
+
+  const flags = mun.filter(r => r.alerta).slice(0, 120);
+  tabela(document.getElementById("tbl-flag"), [
+    {rotulo: "Município", get: r => `${r.municipio} <span class="ok">${r.uf}</span>`},
+    {rotulo: "Alerta", get: r => r.qualidade_do_dado},
+  ], flags);
+
+  document.getElementById("aviso-datasus").innerHTML =
+    `O próprio DATASUS informa, na página de imunizações, que os dados de cobertura vacinal e doses aplicadas estão em fase de revisão para corrigir inconsistências na integração dos sistemas de origem. Os ${fmt(resumo.com_alerta_de_qualidade)} municípios sinalizados aqui são a expressão municipal desse aviso.`;
+})();
+</script>
+</body>
+</html>
