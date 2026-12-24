@@ -82,6 +82,33 @@ a.back:hover{color:var(--ink)}
   </div>
 </section>
 
+<section id="denominador" hidden>
+  <div class="glass panel">
+    <h2>Recalcular o denominador</h2>
+    <p class="lead">A cobertura oficial divide doses aplicadas por uma estimativa populacional. É daí que vêm as coberturas acima de 100% e parte das baixas. Aqui a mesma conta é refeita com nascidos vivos do SINASC no denominador, em duas convenções: pelo mesmo ano, que é a da base oficial, e por coorte, dividindo as doses do ano pelos nascidos do ano anterior, que são quem de fato faz um ano e deveria tomar a dose.</p>
+    <div class="figs" id="figs-denominador" style="margin-bottom:22px"></div>
+    <div id="chart-denominador"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--d1)"></span>Oficial</span>
+      <span><span class="sw" style="background:#6b5ea8"></span>Recalculada por coorte</span>
+      <span><span class="sw" style="background:#b9b3a8"></span>Meta 95%</span>
+    </div>
+    <p class="note" id="nota-denominador"></p>
+  </div>
+</section>
+
+<section id="regiao" hidden>
+  <div class="glass panel">
+    <h2>A mesma fila, onde o número é confiável</h2>
+    <p class="lead">Criança de município pequeno que se vacina na cidade vizinha infla um lado e esvazia o outro. No município esse ruído é grande; na região de saúde ele some, porque numerador e denominador voltam para o mesmo território. A fila municipal diz onde olhar, esta diz quanto acreditar.</p>
+    <div class="row">
+      <input type="search" id="busca-regiao" placeholder="Filtrar por região de saúde ou UF" aria-label="Filtrar regiões">
+      <span class="note" id="contagem-regiao" style="margin:0"></span>
+    </div>
+    <div class="scroll"><table id="tbl-regiao"></table></div>
+  </div>
+</section>
+
 <section id="uf">
   <div class="glass panel">
     <h2>Onde o déficit se acumulou</h2>
@@ -189,8 +216,7 @@ function parseCSV(text) {
 
 const UF_DE = {11:"RO",12:"AC",13:"AM",14:"RR",15:"PA",16:"AP",17:"TO",21:"MA",22:"PI",23:"CE",24:"RN",25:"PB",26:"PE",27:"AL",28:"SE",29:"BA",31:"MG",32:"ES",33:"RJ",35:"SP",41:"PR",42:"SC",43:"RS",50:"MS",51:"MT",52:"GO",53:"DF"};
 
-function chart(resumo) {
-  const anos = Object.keys(resumo.serie_d1);
+function chartEm(alvo, series, anos) {
   const W = 860, H = 330, pad = {t: 20, r: 20, b: 36, l: 46};
   const x = i => pad.l + i * (W - pad.l - pad.r) / (anos.length - 1);
   const y = v => pad.t + (100 - v) * (H - pad.t - pad.b) / 60;   // escala 40..100
@@ -206,12 +232,12 @@ function chart(resumo) {
      <text x="${pad.l - 8}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#6d6860" font-family="IBM Plex Mono,monospace">${v}</text>`).join("");
   const eixoX = anos.map((a, i) =>
     `<text x="${x(i)}" y="${H - 12}" font-size="11" text-anchor="middle" fill="#6d6860" font-family="IBM Plex Mono,monospace">${a}</text>`).join("");
-  document.getElementById("chart").innerHTML =
+  document.getElementById(alvo).innerHTML =
     `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Mediana municipal de cobertura por ano">
       ${grade}
       <line x1="${pad.l}" y1="${y(95)}" x2="${W - pad.r}" y2="${y(95)}" stroke="#b9b3a8" stroke-width="1.5" stroke-dasharray="5 4"/>
-      ${linha(resumo.serie_d1, "#2f5d4f")}${linha(resumo.serie_d2, "#9c3b28")}
-      ${rotulos(resumo.serie_d1, "#2f5d4f", -12)}${rotulos(resumo.serie_d2, "#9c3b28", 20)}
+      ${series.map(([s, c]) => linha(s, c)).join("")}
+      ${series.map(([s, c], i) => rotulos(s, c, i ? 20 : -12)).join("")}
       ${eixoX}
     </svg>`;
 }
@@ -231,7 +257,8 @@ function tabela(el, cols, linhas) {
   const colD1 = "d1_" + ano, colD2 = "d2_" + ano;
   const mun = parseCSV(csv).map(r => ({
     ...r,
-    uf: r.uf || UF_DE[+r.cod_ibge.slice(0, 2)] || "",
+    codigo: r.codigo || r.cod_ibge || "",
+    uf: r.uf || UF_DE[+String(r.codigo || r.cod_ibge || "").slice(0, 2)] || "",
     d1: r[colD1] === "" || r[colD1] === undefined ? null : +r[colD1],
     d2: r[colD2] === "" || r[colD2] === undefined ? null : +r[colD2],
     deficit: r.deficit_acumulado_pp === "" ? null : +r.deficit_acumulado_pp,
@@ -252,7 +279,7 @@ function tabela(el, cols, linhas) {
     ["", fmt(resumo.com_alerta_de_qualidade), "municípios com ao menos um registro implausível, sinalizado e não descartado"],
   ].map(([cls, n, l]) => `<div class="glass fig ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
 
-  chart(resumo);
+  chartEm("chart", [[resumo.serie_d1, "#2f5d4f"], [resumo.serie_d2, "#9c3b28"]], Object.keys(resumo.serie_d1));
   const anosLista = Object.keys(resumo.serie_d1);
   const primeiro = anosLista[0];
   const piorAno = anosLista.reduce((a, b) => resumo.serie_d1[b].mediana < resumo.serie_d1[a].mediana ? b : a);
@@ -279,7 +306,7 @@ function tabela(el, cols, linhas) {
   const tb = document.getElementById("tbl-mun"), cont = document.getElementById("contagem");
   function render(filtro) {
     const f = (filtro || "").trim().toLowerCase();
-    const sel = f ? mun.filter(r => (r.municipio + " " + r.uf + " " + r.cod_ibge).toLowerCase().includes(f)) : mun;
+    const sel = f ? mun.filter(r => (r.municipio + " " + r.uf + " " + r.codigo).toLowerCase().includes(f)) : mun;
     tabela(tb, colsMun, sel.slice(0, 400));
     cont.textContent = `${fmt(sel.length)} municípios no filtro`;
   }
@@ -294,6 +321,65 @@ function tabela(el, cols, linhas) {
 
   document.getElementById("aviso-datasus").innerHTML =
     `O próprio DATASUS informa, na página de imunizações, que os dados de cobertura vacinal e doses aplicadas estão em fase de revisão para corrigir inconsistências na integração dos sistemas de origem. Os ${fmt(resumo.com_alerta_de_qualidade)} municípios sinalizados aqui são a expressão municipal desse aviso.`;
+
+  // Camadas que só existem depois que o pipeline passou a recalcular o
+  // denominador e a triar por região de saúde. Se o dado ainda for o antigo,
+  // as seções continuam escondidas em vez de quebrar a página.
+  if (resumo.recalculo && resumo.recalculo.pares_comparaveis) {
+    const rc = resumo.recalculo;
+    document.getElementById("denominador").hidden = false;
+    document.getElementById("figs-denominador").innerHTML = [
+      [fmt(rc.pares_comparaveis), "pares município-ano em que deu para comparar as duas contas"],
+      [pp(rc.divergencia_mediana_pp) + " p.p.", "divergência mediana entre a cobertura oficial e a recalculada por coorte"],
+      [fmt(rc.divergencia_acima_de_10pp), "pares em que as duas contas discordam por mais de 10 pontos"],
+    ].map(([n, l]) => `<div class="glass fig"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+    const anosR = Object.keys(resumo.serie_d1);
+    const oficial = Object.fromEntries(anosR.map(a => [a, {mediana: resumo.serie_d1[a].mediana}]));
+    const coorte = Object.fromEntries(anosR.map(a => [a, {mediana: rc.serie_recalculada_coorte[a]}]));
+    if (anosR.every(a => coorte[a].mediana != null)) {
+      chartEm("chart-denominador", [[oficial, "#2f5d4f"], [coorte, "#6b5ea8"]], anosR);
+      const ult = anosR[anosR.length - 1];
+      document.getElementById("nota-denominador").textContent =
+        `Em ${ult} a mediana oficial é ${pp(oficial[ult].mediana)}% e a recalculada por coorte é ${pp(coorte[ult].mediana)}%. Onde as duas se afastam, o problema está no denominador, não na vacinação: vale conferir o registro antes de tratar o município como lacuna.`;
+    }
+  }
+
+  try {
+    const csvR = await carregar("triagem_regiao_saude.csv");
+    const reg = parseCSV(csvR).map(r => ({
+      ...r,
+      d1: r["d1_" + ano] === "" ? null : +r["d1_" + ano],
+      d2: r["d2_" + ano] === "" ? null : +r["d2_" + ano],
+      deficit: r.deficit_acumulado_pp === "" ? null : +r.deficit_acumulado_pp,
+      anos: +r.anos_abaixo_da_meta,
+      alerta: r.qualidade_do_dado !== "sem alerta",
+    }));
+    if (reg.length) {
+      document.getElementById("regiao").hidden = false;
+      const colsReg = [
+        {rotulo: "#", num: 1, get: r => r.ordem_revisao},
+        {rotulo: "Região de saúde", get: r => `${r.regiao_saude} <span class="ok">${r.uf}</span>`},
+        {rotulo: "Déficit acum. (p.p.)", num: 1, get: r => pp(r.deficit)},
+        {rotulo: "D1 " + ano, num: 1, get: r => r.d1 === null ? "—" : pp(r.d1) + "%"},
+        {rotulo: "D2 " + ano, num: 1, get: r => r.d2 === null ? "—" : pp(r.d2) + "%"},
+        {rotulo: "Anos abaixo", num: 1, get: r => `${r.anos}/${Object.keys(resumo.serie_d1).length}`},
+        {rotulo: "Qualidade", get: r => r.alerta ? `<span class="flag">revisar registro</span>` : `<span class="ok">sem alerta</span>`},
+      ];
+      const tbR = document.getElementById("tbl-regiao"), contR = document.getElementById("contagem-regiao");
+      const renderR = filtro => {
+        const f = (filtro || "").trim().toLowerCase();
+        const sel = f ? reg.filter(r => (r.regiao_saude + " " + r.uf).toLowerCase().includes(f)) : reg;
+        tabela(tbR, colsReg, sel.slice(0, 400));
+        contR.textContent = `${fmt(sel.length)} regiões no filtro` +
+          (resumo.regioes_abaixo_meta ? `, ${fmt(resumo.regioes_abaixo_meta)} abaixo da meta na primeira dose` : "");
+      };
+      renderR("");
+      document.getElementById("busca-regiao").addEventListener("input", e => renderR(e.target.value));
+    }
+  } catch (e) {
+    // sem a triagem regional a página segue inteira, só sem essa seção
+  }
 })();
 </script>
 </body>
