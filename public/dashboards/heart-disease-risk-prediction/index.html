@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Heart Disease Risk Prediction | Analytical Dashboard</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap");
+
+:root {
+  --bg: #f3efe7;
+  --panel: rgba(255, 252, 247, 0.84);
+  --panel-strong: rgba(255, 252, 247, 0.96);
+  --ink: #10211f;
+  --muted: #536563;
+  --line: rgba(16, 33, 31, 0.14);
+  --teal: #0d766e;
+  --teal-strong: #0a5b55;
+  --amber: #b66a18;
+  --rose: #a84242;
+  --shadow: 0 24px 60px rgba(16, 33, 31, 0.08);
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(13, 118, 110, 0.18), transparent 28%),
+    radial-gradient(circle at 100% 20%, rgba(182, 106, 24, 0.12), transparent 22%),
+    linear-gradient(180deg, #f7f2ea 0%, #f1ece4 100%);
+  font-family: "Manrope", system-ui, sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(16, 33, 31, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 33, 31, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.22), transparent 78%);
+}
+
+.app {
+  width: min(1380px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 20px 0 44px;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+}
+
+.sidebar,
+.panel,
+.hero {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+.sidebar {
+  position: sticky;
+  top: 18px;
+  height: calc(100vh - 36px);
+  overflow: auto;
+  border-radius: var(--radius-xl);
+  padding: 22px;
+}
+
+.brand {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.mark {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--teal), #0a413d);
+  color: #f7f2ea;
+  display: grid;
+  place-items: center;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+  font-size: 22px;
+}
+
+.brand strong,
+.hero h1,
+.section-title,
+.metric-value,
+.score,
+.matrix-number {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.brand strong {
+  display: block;
+  font-size: 18px;
+}
+
+.brand span,
+.side-copy,
+.eyebrow,
+.hero p,
+.hero-note,
+.panel p,
+.footnote {
+  color: var(--muted);
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.side-copy {
+  margin: 16px 0 18px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.nav-title {
+  margin: 18px 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.nav-group {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-btn {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--ink);
+  padding: 12px 14px;
+  border-radius: 999px;
+  text-align: left;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  transform: translateY(-1px);
+  border-color: rgba(16, 33, 31, 0.42);
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, #103430, var(--teal));
+  color: #f7f2ea;
+}
+
+.status-card {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(13, 118, 110, 0.12), rgba(13, 118, 110, 0.04));
+  border: 1px solid rgba(13, 118, 110, 0.18);
+}
+
+.status-card strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.main {
+  display: grid;
+  gap: 18px;
+}
+
+.hero {
+  border-radius: 36px;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+  gap: 24px;
+  align-items: end;
+}
+
+.hero h1 {
+  margin: 14px 0 14px;
+  font-size: clamp(38px, 6vw, 76px);
+  line-height: 0.92;
+  letter-spacing: -0.08em;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 900px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hero-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.hero-stat {
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--line);
+}
+
+.hero-stat span,
+.metric-label,
+.table th,
+.mini-label {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.hero-stat strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 28px;
+  letter-spacing: -0.05em;
+}
+
+.hero-note {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.grid {
+  display: grid;
+  gap: 18px;
+}
+
+.grid.kpis {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.grid.two {
+  grid-template-columns: 1.1fr 0.9fr;
+}
+
+.grid.equal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.panel {
+  border-radius: var(--radius-xl);
+  padding: 22px;
+}
+
+.section {
+  display: none;
+}
+
+.section.active {
+  display: grid;
+  gap: 18px;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.06em;
+}
+
+.panel p {
+  margin: 0 0 18px;
+  line-height: 1.6;
+}
+
+.kpi-card {
+  padding: 18px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42));
+  border: 1px solid var(--line);
+}
+
+.metric-value {
+  display: block;
+  margin-top: 14px;
+  font-size: 34px;
+  letter-spacing: -0.08em;
+}
+
+.metric-foot {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.signal-list,
+.metric-cards,
+.calibration-grid,
+.matrix-grid,
+.coverage-grid,
+.stack-list {
+  display: grid;
+  gap: 12px;
+}
+
+.signal-item,
+.metric-card,
+.calibration-card,
+.matrix-card,
+.coverage-card,
+.stack-item {
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.56);
+}
+
+.signal-head,
+.metric-head,
+.matrix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.signal-title,
+.metric-title,
+.matrix-title {
+  font-weight: 800;
+}
+
+.signal-subtitle,
+.metric-copy,
+.coverage-copy {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bar-track {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(16, 33, 31, 0.08);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal), #26a49a);
+}
+
+.bar-fill.amber {
+  background: linear-gradient(90deg, #d78b37, var(--amber));
+}
+
+.bar-fill.rose {
+  background: linear-gradient(90deg, #c66f6f, var(--rose));
+}
+
+.score {
+  font-size: 30px;
+  letter-spacing: -0.08em;
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.mini-block {
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(16, 33, 31, 0.04);
+}
+
+.mini-value {
+  display: block;
+  margin-top: 8px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  font-size: 11px;
+}
+
+.table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.calibration-card strong {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.calibration-row {
+  display: grid;
+  grid-template-columns: 54px 1fr 82px;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.calibration-gap {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.matrix-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.matrix-box {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(16, 33, 31, 0.05);
+}
+
+.matrix-number {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+  letter-spacing: -0.06em;
+}
+
+.coverage-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.coverage-card strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 28px;
+  letter-spacing: -0.06em;
+}
+
+.callout {
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(13, 118, 110, 0.2);
+  background: linear-gradient(180deg, rgba(13, 118, 110, 0.12), rgba(13, 118, 110, 0.03));
+}
+
+.stack-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.stack-index {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(13, 118, 110, 0.12);
+  color: var(--teal-strong);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.footnote {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.skeleton {
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: relative;
+    top: 0;
+    height: auto;
+  }
+
+  .hero,
+  .grid.two,
+  .grid.equal,
+  .grid.three {
+    grid-template-columns: 1fr;
+  }
+
+  .grid.kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .app {
+    width: min(100%, calc(100% - 18px));
+    padding-top: 10px;
+  }
+
+  .hero {
+    padding: 22px;
+  }
+
+  .grid.kpis,
+  .coverage-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 42px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark">HD</div>
+        <div>
+          <strong>Heart Risk Lab</strong>
+          <span>Clinical signal and model validation study</span>
+        </div>
+      </div>
+
+      <p class="side-copy">
+        A premium rebuild of a classic healthcare ML case: reproducible outputs, clinically legible signals,
+        and model validation layers designed to read like applied analytical work.
+      </p>
+
+      <div class="nav-title">Reading Modes</div>
+      <div class="nav-group">
+        <button class="nav-btn active" data-section="overview">Clinical findings</button>
+        <button class="nav-btn" data-section="validation">Validation rigor</button>
+        <button class="nav-btn" data-section="pipeline">Build system</button>
+        <button class="nav-btn" data-section="responsible">Trust limits</button>
+      </div>
+
+      <div class="status-card">
+        <strong>Portfolio framing</strong>
+        <div class="footnote">
+          This is an analytical and engineering portfolio build. It intentionally shows both model strength and the
+          boundary where clinical trust should stop.
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Healthcare analytics | machine learning | reproducible clinical intelligence build</div>
+          <h1>Heart disease risk prediction, rebuilt as a clinical signal system.</h1>
+          <p>
+            The repository combines a packaged ML pipeline, dashboard-ready outputs, and a governance-minded
+            analytical layer so the project reads more like a clinical intelligence study than a one-off notebook.
+          </p>
+          <div class="chip-row" id="heroChips">
+            <span class="chip">Loading metadata...</span>
+          </div>
+        </div>
+
+        <div class="hero-stack">
+          <div class="hero-stat">
+            <span>Best model ROC-AUC</span>
+            <strong id="heroBestAuc">--</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Best F1 operating point</span>
+            <strong id="heroBestThreshold">--</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Pipeline contract</span>
+            <strong id="heroArtifactCount">--</strong>
+          </div>
+          <div class="hero-note">
+            The dashboard is built from exported analytical artifacts generated by the Python pipeline and published
+            through GitHub Pages.
+          </div>
+        </div>
+      </section>
+
+      <section class="section active" id="section-overview">
+        <div class="grid kpis" id="kpiGrid">
+          <div class="kpi-card skeleton">Loading...</div>
+        </div>
+
+        <div class="grid two">
+          <article class="panel">
+            <h2 class="section-title">Clinical signal concentration</h2>
+            <p>
+              These grouped rates show where the dataset concentrates the sharpest heart disease separation signal.
+              They also help distinguish interpretable clinical patterns from model-only abstractions.
+            </p>
+            <div class="signal-list" id="signalList"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Feature importance with clinical meaning</h2>
+            <p>
+              Permutation importance is translated into a more recruiter-friendly analytical narrative. The strongest
+              signals are concentrated in stress-test and symptom-related variables.
+            </p>
+            <div class="signal-list" id="importanceList"></div>
+          </article>
+        </div>
+
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Model snapshot</h2>
+            <p>
+              Both models perform strongly on the holdout split, but they are not interchangeable once threshold
+              behavior, recall tradeoffs, and explainability are considered.
+            </p>
+            <div class="metric-cards" id="metricCards"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Data-quality flags</h2>
+            <p>
+              The dataset is tidy at surface level, but suspicious zeros materially affect how a healthcare
+              practitioner would trust the analytical story.
+            </p>
+            <div class="mini-grid" id="qualityGrid"></div>
+            <div class="callout" style="margin-top: 16px;">
+              Strong ML portfolio work benefits from this distinction: clean files are not the same thing as
+              clinically complete data.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="section-validation">
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Confusion matrix view</h2>
+            <p>
+              Counts are shown directly because many reviewers understand concrete false positives and false negatives
+              faster than they interpret abstract metric names.
+            </p>
+            <div class="matrix-grid" id="matrixGrid"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Threshold analysis</h2>
+            <p>
+              Threshold sensitivity matters in any decision-facing setting. The best F1 point is not automatically the
+              right operating choice if recall or precision must be weighted differently.
+            </p>
+            <table class="table" id="thresholdTable">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Threshold</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">F1</th>
+                  <th class="num">Positive predictions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </article>
+        </div>
+
+        <article class="panel">
+          <h2 class="section-title">Calibration behavior by model</h2>
+          <p>
+            Probability quality is summarized by observed versus predicted rates across quantile bins. This adds a more
+            mature ML validation layer than accuracy-only reporting.
+          </p>
+          <div class="calibration-grid grid equal" id="calibrationGrid"></div>
+        </article>
+      </section>
+
+      <section class="section" id="section-pipeline">
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Pipeline architecture</h2>
+            <p>
+              The repository was refactored to behave like a compact analytical application with a package, script
+              wrapper, tests, and a dashboard contract.
+            </p>
+            <div class="stack-list">
+              <div class="stack-item">
+                <div class="stack-index">1</div>
+                <div>
+                  <strong>Source dataset ingestion</strong>
+                  <div class="coverage-copy">Load heart records and split train/test with stratification.</div>
+                </div>
+              </div>
+              <div class="stack-item">
+                <div class="stack-index">2</div>
+                <div>
+                  <strong>Preprocessing pipeline</strong>
+                  <div class="coverage-copy">Scale numeric columns and one-hot encode categorical variables.</div>
+                </div>
+              </div>
+              <div class="stack-item">
+                <div class="stack-index">3</div>
+                <div>
+                  <strong>Dual-model evaluation</strong>
+                  <div class="coverage-copy">Benchmark Logistic Regression and Random Forest on the same holdout split.</div>
+                </div>
+              </div>
+              <div class="stack-item">
+                <div class="stack-index">4</div>
+                <div>
+                  <strong>Analytical export layer</strong>
+                  <div class="coverage-copy">Write model, quality, rate, calibration, threshold, confusion, and metadata files.</div>
+                </div>
+              </div>
+              <div class="stack-item">
+                <div class="stack-index">5</div>
+                <div>
+                  <strong>Dashboard contract tests</strong>
+                  <div class="coverage-copy">Validate that the pipeline reproduces the artifacts consumed by the front end.</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Generated data contract</h2>
+            <p>
+              These are the outputs the dashboard expects from the pipeline. Keeping this contract explicit makes the
+              project more maintainable and far easier to extend.
+            </p>
+            <div class="stack-list" id="artifactList"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <h2 class="section-title">Run metadata</h2>
+          <p>
+            A small metadata export helps document provenance and makes the build more legible during review.
+          </p>
+          <table class="table" id="metadataTable">
+            <tbody></tbody>
+          </table>
+        </article>
+      </section>
+
+      <section class="section" id="section-responsible">
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Risk-factor coverage</h2>
+            <p>
+              The dataset captures several useful cardiovascular dimensions, but it still misses key factors that a
+              modern real-world risk program would need.
+            </p>
+            <div class="coverage-grid" id="coverageGrid"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Missing factors that matter</h2>
+            <p>
+              This gap analysis is part of the point: strong analytical work should explain what is absent, not just
+              optimize whatever columns were available.
+            </p>
+            <div class="signal-list" id="missingList"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <h2 class="section-title">Responsible interpretation</h2>
+          <p>
+            The project demonstrates transparent ML evaluation, but it is not a clinically validated deployment asset.
+          </p>
+          <div class="grid three">
+            <div class="coverage-card">
+              <span class="mini-label">Not done here</span>
+              <strong>External validation</strong>
+              <div class="coverage-copy">No independent healthcare setting or prospective validation cohort.</div>
+            </div>
+            <div class="coverage-card">
+              <span class="mini-label">Still needed</span>
+              <strong>Fairness and monitoring</strong>
+              <div class="coverage-copy">No subgroup bias analysis, monitoring plan, or production drift framework.</div>
+            </div>
+            <div class="coverage-card">
+              <span class="mini-label">Why it matters</span>
+              <strong>Trust boundary</strong>
+              <div class="coverage-copy">Good holdout performance does not equal safe clinical decision support.</div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const BASE = "data/";
+const FEATURE_LABELS = {
+  ST_Slope: "ST slope / exercise ECG",
+  ChestPainType: "Chest pain presentation",
+  Sex: "Sex",
+  ExerciseAngina: "Exercise-induced angina",
+  Cholesterol: "Cholesterol",
+  Oldpeak: "Oldpeak / ST depression",
+  FastingBS: "Fasting blood sugar proxy",
+  RestingBP: "Resting blood pressure",
+  MaxHR: "Maximum heart rate",
+  Age: "Age",
+  RestingECG: "Resting ECG"
+};
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let current = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    const next = text[i + 1];
+
+    if (char === "\"") {
+      if (inQuotes && next === "\"") {
+        current += "\"";
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === "," && !inQuotes) {
+      row.push(current);
+      current = "";
+    } else if ((char === "\n" || char === "\r") && !inQuotes) {
+      if (current || row.length) {
+        row.push(current);
+        rows.push(row);
+        row = [];
+        current = "";
+      }
+      if (char === "\r" && next === "\n") {
+        i += 1;
+      }
+    } else {
+      current += char;
+    }
+  }
+
+  if (current || row.length) {
+    row.push(current);
+    rows.push(row);
+  }
+
+  const headers = rows.shift() || [];
+  return rows
+    .filter((entry) => entry.length)
+    .map((entry) => Object.fromEntries(headers.map((header, index) => [header, entry[index] ?? ""])));
+}
+
+async function loadCSV(file) {
+  const response = await fetch(BASE + file);
+  return parseCSV(await response.text());
+}
+
+async function loadJSON(file) {
+  const response = await fetch(BASE + file);
+  return response.json();
+}
+
+function formatNumber(value) {
+  return new Intl.NumberFormat("en-US").format(Number(value));
+}
+
+function formatDecimal(value, digits = 3) {
+  return Number(value).toFixed(digits);
+}
+
+function formatPercent(value, digits = 1) {
+  return `${(Number(value) * 100).toFixed(digits)}%`;
+}
+
+function formatPercentFromRaw(value, digits = 1) {
+  return `${Number(value).toFixed(digits)}%`;
+}
+
+function setSection(sectionName) {
+  document.querySelectorAll(".nav-btn").forEach((button) => {
+    button.classList.toggle("active", button.dataset.section === sectionName);
+  });
+  document.querySelectorAll(".section").forEach((section) => {
+    section.classList.toggle("active", section.id === `section-${sectionName}`);
+  });
+}
+
+function averageCalibrationGap(rows) {
+  const gaps = rows.map((row) => Math.abs(Number(row.mean_predicted_probability) - Number(row.observed_rate)));
+  return gaps.reduce((sum, value) => sum + value, 0) / gaps.length;
+}
+
+function topThreshold(rows) {
+  return [...rows].sort((a, b) => Number(b.f1) - Number(a.f1))[0];
+}
+
+function renderHero(metadata, modelMetrics, thresholdMetrics) {
+  const bestAuc = [...modelMetrics].sort((a, b) => Number(b.roc_auc) - Number(a.roc_auc))[0];
+  const bestThreshold = [...thresholdMetrics].sort((a, b) => Number(b.f1) - Number(a.f1))[0];
+  const contractCount = metadata.rate_exports.length + metadata.new_outputs.length + 3;
+
+  document.getElementById("heroBestAuc").textContent = `${bestAuc.model} ${formatDecimal(bestAuc.roc_auc)}`;
+  document.getElementById("heroBestThreshold").textContent = `${bestThreshold.model} @ ${bestThreshold.threshold}`;
+  document.getElementById("heroArtifactCount").textContent = `${contractCount} exported files`;
+
+  const chips = [
+    `${metadata.train_rows} train rows`,
+    `${metadata.test_rows} test rows`,
+    `${metadata.models.length} evaluated models`,
+    "GitHub Pages dashboard",
+    "Package-backed Python pipeline"
+  ];
+
+  document.getElementById("heroChips").innerHTML = chips.map((chip) => `<span class="chip">${chip}</span>`).join("");
+}
+
+function renderKpis(summaryRow, modelMetrics, thresholdMetrics, calibrationRows) {
+  const bestAuc = [...modelMetrics].sort((a, b) => Number(b.roc_auc) - Number(a.roc_auc))[0];
+  const bestF1 = [...thresholdMetrics].sort((a, b) => Number(b.f1) - Number(a.f1))[0];
+  const rfCalibration = calibrationRows.filter((row) => row.model === "Random Forest");
+  const calibrationGap = averageCalibrationGap(rfCalibration);
+
+  const cards = [
+    {
+      label: "Records",
+      value: formatNumber(summaryRow.rows),
+      foot: `${summaryRow.columns} total columns`
+    },
+    {
+      label: "Target prevalence",
+      value: formatPercent(summaryRow.target_rate),
+      foot: "HeartDisease = 1"
+    },
+    {
+      label: "Best ROC-AUC",
+      value: formatDecimal(bestAuc.roc_auc),
+      foot: bestAuc.model
+    },
+    {
+      label: "Best F1 threshold",
+      value: `${bestF1.threshold}`,
+      foot: `${bestF1.model} | F1 ${formatDecimal(bestF1.f1)}`
+    },
+    {
+      label: "Calibration gap",
+      value: formatDecimal(calibrationGap),
+      foot: "Mean absolute gap, Random Forest"
+    }
+  ];
+
+  document.getElementById("kpiGrid").innerHTML = cards.map((card) => `
+    <div class="kpi-card">
+      <span class="metric-label">${card.label}</span>
+      <strong class="metric-value">${card.value}</strong>
+      <div class="metric-foot">${card.foot}</div>
+    </div>
+  `).join("");
+}
+
+function renderSignals(rateFiles) {
+  const groups = [
+    {
+      title: "Exercise angina",
+      subtitle: "Effort-triggered angina is the strongest single grouped signal in the exported rates.",
+      rows: rateFiles.exercise
+    },
+    {
+      title: "ST slope",
+      subtitle: "Flat and down-sloping exercise ECG patterns dominate the highest-risk groups.",
+      rows: rateFiles.stSlope
+    },
+    {
+      title: "Chest pain type",
+      subtitle: "Asymptomatic presentation carries the highest observed disease concentration here.",
+      rows: rateFiles.chestPain
+    }
+  ];
+
+  document.getElementById("signalList").innerHTML = groups.map((group) => {
+    const maxRate = Math.max(...group.rows.map((row) => Number(row.heart_disease_rate_pct)));
+    const inner = group.rows.map((row) => `
+      <div class="signal-item">
+        <div class="signal-head">
+          <div class="signal-title">${row[Object.keys(row)[0]]}</div>
+          <div class="score">${formatPercentFromRaw(row.heart_disease_rate_pct)}</div>
+        </div>
+        <div class="signal-subtitle">${formatNumber(row.records)} records in this group</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(Number(row.heart_disease_rate_pct) / maxRate) * 100}%"></div>
+        </div>
+      </div>
+    `).join("");
+
+    return `
+      <div class="signal-item">
+        <div class="signal-title">${group.title}</div>
+        <div class="signal-subtitle">${group.subtitle}</div>
+        <div class="signal-list" style="margin-top: 12px;">${inner}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderImportance(importanceRows) {
+  const maxImportance = Math.max(...importanceRows.map((row) => Number(row.importance_mean)));
+  document.getElementById("importanceList").innerHTML = importanceRows.slice(0, 8).map((row, index) => `
+    <div class="signal-item">
+      <div class="signal-head">
+        <div>
+          <div class="signal-title">${FEATURE_LABELS[row.feature] || row.feature}</div>
+          <div class="signal-subtitle">${row.feature}</div>
+        </div>
+        <div class="score">${formatDecimal(Number(row.importance_mean) * 100, 2)}</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill ${index < 2 ? "" : index < 5 ? "amber" : "rose"}" style="width:${(Number(row.importance_mean) / maxImportance) * 100}%"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderMetricCards(modelMetrics, thresholdMetrics) {
+  const thresholdByModel = Object.fromEntries(
+    modelMetrics.map((metric) => [
+      metric.model,
+      topThreshold(thresholdMetrics.filter((row) => row.model === metric.model))
+    ])
+  );
+
+  document.getElementById("metricCards").innerHTML = modelMetrics.map((metric) => {
+    const threshold = thresholdByModel[metric.model];
+    return `
+      <div class="metric-card">
+        <div class="metric-head">
+          <div>
+            <div class="metric-title">${metric.model}</div>
+            <div class="metric-copy">Balanced holdout performance with different interpretability profiles.</div>
+          </div>
+          <div class="score">${formatDecimal(metric.roc_auc)}</div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-block">
+            <span class="mini-label">Accuracy</span>
+            <strong class="mini-value">${formatDecimal(metric.accuracy)}</strong>
+          </div>
+          <div class="mini-block">
+            <span class="mini-label">Recall</span>
+            <strong class="mini-value">${formatDecimal(metric.recall)}</strong>
+          </div>
+          <div class="mini-block">
+            <span class="mini-label">Precision</span>
+            <strong class="mini-value">${formatDecimal(metric.precision)}</strong>
+          </div>
+          <div class="mini-block">
+            <span class="mini-label">Best threshold F1</span>
+            <strong class="mini-value">${formatDecimal(threshold.f1)}</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderQuality(summaryRow) {
+  const cards = [
+    ["Missing cells", formatNumber(summaryRow.missing_cells)],
+    ["Duplicate rows", formatNumber(summaryRow.duplicates)],
+    ["RestingBP = 0", formatNumber(summaryRow.zero_RestingBP)],
+    ["Cholesterol = 0", formatNumber(summaryRow.zero_Cholesterol)],
+    ["MaxHR = 0", formatNumber(summaryRow.zero_MaxHR)]
+  ];
+
+  document.getElementById("qualityGrid").innerHTML = cards.map(([label, value]) => `
+    <div class="mini-block">
+      <span class="mini-label">${label}</span>
+      <strong class="mini-value">${value}</strong>
+    </div>
+  `).join("");
+}
+
+function renderConfusion(confusionRows) {
+  document.getElementById("matrixGrid").innerHTML = confusionRows.map((row) => `
+    <div class="matrix-card">
+      <div class="matrix-head">
+        <div class="matrix-title">${row.model}</div>
+        <div class="metric-copy">Concrete classification counts on the holdout sample.</div>
+      </div>
+      <div class="matrix-boxes">
+        <div class="matrix-box">
+          <span class="mini-label">True negative</span>
+          <strong class="matrix-number">${formatNumber(row.true_negative)}</strong>
+        </div>
+        <div class="matrix-box">
+          <span class="mini-label">False positive</span>
+          <strong class="matrix-number">${formatNumber(row.false_positive)}</strong>
+        </div>
+        <div class="matrix-box">
+          <span class="mini-label">False negative</span>
+          <strong class="matrix-number">${formatNumber(row.false_negative)}</strong>
+        </div>
+        <div class="matrix-box">
+          <span class="mini-label">True positive</span>
+          <strong class="matrix-number">${formatNumber(row.true_positive)}</strong>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderThresholds(thresholdRows) {
+  const sorted = [...thresholdRows].sort((a, b) => {
+    if (a.model === b.model) {
+      return Number(a.threshold) - Number(b.threshold);
+    }
+    return a.model.localeCompare(b.model);
+  });
+
+  document.querySelector("#thresholdTable tbody").innerHTML = sorted.map((row) => `
+    <tr>
+      <td>${row.model}</td>
+      <td>${row.threshold}</td>
+      <td class="num">${formatDecimal(row.precision)}</td>
+      <td class="num">${formatDecimal(row.recall)}</td>
+      <td class="num">${formatDecimal(row.f1)}</td>
+      <td class="num">${formatNumber(row.positive_predictions)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderCalibration(calibrationRows) {
+  const byModel = calibrationRows.reduce((accumulator, row) => {
+    accumulator[row.model] ||= [];
+    accumulator[row.model].push(row);
+    return accumulator;
+  }, {});
+
+  document.getElementById("calibrationGrid").innerHTML = Object.entries(byModel).map(([model, rows]) => {
+    const maxObserved = Math.max(...rows.map((row) => Number(row.observed_rate)), 1);
+    const gap = averageCalibrationGap(rows);
+
+    return `
+      <div class="calibration-card">
+        <strong>${model}</strong>
+        ${rows.map((row) => `
+          <div class="calibration-row">
+            <div class="mini-label">Bin ${row.bin}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${(Number(row.observed_rate) / maxObserved) * 100}%"></div>
+            </div>
+            <div class="metric-copy">${formatPercent(row.observed_rate)}</div>
+          </div>
+          <div class="metric-copy">Predicted ${formatPercent(row.mean_predicted_probability)} | Observed ${formatPercent(row.observed_rate)}</div>
+        `).join("")}
+        <span class="calibration-gap">Mean absolute calibration gap: ${formatDecimal(gap)}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderArtifacts(metadata) {
+  const coreFiles = [
+    "model_metrics.csv",
+    "feature_importance_permutation.csv",
+    "data_quality_summary.csv",
+    ...metadata.rate_exports,
+    ...metadata.new_outputs,
+    "model_run_metadata.json"
+  ];
+
+  document.getElementById("artifactList").innerHTML = coreFiles.map((file) => `
+    <div class="stack-item">
+      <div class="stack-index">+</div>
+      <div>
+        <strong>${file}</strong>
+        <div class="coverage-copy">Pipeline-generated export used for dashboard rendering or repository review.</div>
+      </div>
+    </div>
+  `).join("");
+
+  const rows = [
+    ["Source file", metadata.source_file],
+    ["Training rows", metadata.train_rows],
+    ["Test rows", metadata.test_rows],
+    ["Evaluated models", metadata.models.join(", ")],
+    ["Rate exports", metadata.rate_exports.join(", ")],
+    ["New evaluation outputs", metadata.new_outputs.join(", ")]
+  ];
+
+  document.querySelector("#metadataTable tbody").innerHTML = rows.map(([label, value]) => `
+    <tr>
+      <th>${label}</th>
+      <td>${value}</td>
+    </tr>
+  `).join("");
+}
+
+function renderCoverage(mappingRows) {
+  const buckets = {
+    direct: mappingRows.filter((row) => row.coverage.toLowerCase().includes("direct")).length,
+    partial: mappingRows.filter((row) => row.coverage.toLowerCase().includes("partial")).length,
+    missing: mappingRows.filter((row) => row.coverage.toLowerCase() === "missing").length
+  };
+
+  const cards = [
+    ["Direct or proxy coverage", buckets.direct, "Signals reasonably represented in the dataset."],
+    ["Partial coverage", buckets.partial, "Useful but incomplete proxies for broader health factors."],
+    ["Missing factors", buckets.missing, "Important modern variables not represented here."]
+  ];
+
+  document.getElementById("coverageGrid").innerHTML = cards.map(([label, value, copy]) => `
+    <div class="coverage-card">
+      <span class="mini-label">${label}</span>
+      <strong>${value}</strong>
+      <div class="coverage-copy">${copy}</div>
+    </div>
+  `).join("");
+
+  const missingRows = mappingRows.filter((row) => row.coverage === "Missing");
+  document.getElementById("missingList").innerHTML = missingRows.map((row) => `
+    <div class="signal-item">
+      <div class="signal-head">
+        <div class="signal-title">${row.current_risk_factor}</div>
+      </div>
+      <div class="signal-subtitle">${row.portfolio_interpretation}</div>
+    </div>
+  `).join("");
+}
+
+async function init() {
+  const [
+    modelMetrics,
+    importance,
+    summary,
+    chestPainRates,
+    exerciseRates,
+    stSlopeRates,
+    calibration,
+    confusion,
+    thresholds,
+    metadata,
+    mapping
+  ] = await Promise.all([
+    loadCSV("model_metrics.csv"),
+    loadCSV("feature_importance_permutation.csv"),
+    loadCSV("data_quality_summary.csv"),
+    loadCSV("rate_by_ChestPainType.csv"),
+    loadCSV("rate_by_ExerciseAngina.csv"),
+    loadCSV("rate_by_ST_Slope.csv"),
+    loadCSV("calibration_by_model.csv"),
+    loadCSV("confusion_matrix_summary.csv"),
+    loadCSV("threshold_metrics.csv"),
+    loadJSON("model_run_metadata.json"),
+    loadCSV("clinical_risk_factor_mapping_2026.csv")
+  ]);
+
+  const summaryRow = summary[0];
+
+  renderHero(metadata, modelMetrics, thresholds);
+  renderKpis(summaryRow, modelMetrics, thresholds, calibration);
+  renderSignals({
+    chestPain: chestPainRates,
+    exercise: exerciseRates,
+    stSlope: stSlopeRates
+  });
+  renderImportance(importance);
+  renderMetricCards(modelMetrics, thresholds);
+  renderQuality(summaryRow);
+  renderConfusion(confusion);
+  renderThresholds(thresholds);
+  renderCalibration(calibration);
+  renderArtifacts(metadata);
+  renderCoverage(mapping);
+}
+
+document.querySelectorAll(".nav-btn").forEach((button) => {
+  button.addEventListener("click", () => setSection(button.dataset.section));
+});
+
+init().catch((error) => {
+  console.error(error);
+  document.getElementById("heroChips").innerHTML = "<span class=\"chip\">Dashboard failed to load data artifacts.</span>";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Olist Delivery Experience Analytics</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --bg: #06142f;
+  --bg-soft: #0a1d43;
+  --panel: rgba(8, 24, 59, 0.78);
+  --panel-strong: rgba(11, 30, 73, 0.92);
+  --paper: #f6f9ff;
+  --paper-soft: rgba(255, 255, 255, 0.74);
+  --ink: #eaf1ff;
+  --ink-dark: #081735;
+  --muted: #a7b8df;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(103, 185, 255, 0.28);
+  --cyan: #75e7ff;
+  --blue: #4b7dff;
+  --green: #22d3a6;
+  --amber: #ffb24c;
+  --red: #ff6d6d;
+  --shadow: 0 28px 72px rgba(0, 0, 0, 0.28);
+  --radius-xl: 30px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 12%, rgba(117, 231, 255, 0.14), transparent 22%),
+    radial-gradient(circle at 88% 8%, rgba(75, 125, 255, 0.18), transparent 26%),
+    linear-gradient(180deg, #051126 0%, #071936 38%, #0b2147 100%);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.22), transparent 72%);
+}
+
+.app {
+  width: min(1440px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 20px 0 44px;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 18px;
+}
+
+.sidebar,
+.hero,
+.panel,
+.kpi-card {
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+
+.sidebar {
+  position: sticky;
+  top: 18px;
+  height: calc(100vh - 36px);
+  overflow: auto;
+  padding: 22px;
+  border-radius: 32px;
+  background: rgba(6, 20, 47, 0.88);
+}
+
+.brand {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.mark,
+.hero h1,
+.section-title,
+.metric-value,
+.score,
+.matrix-number {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.mark {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: #07132d;
+  background: linear-gradient(145deg, var(--cyan), #d6f8ff);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+}
+
+.brand strong {
+  display: block;
+  font-size: 18px;
+}
+
+.brand span,
+.side-copy,
+.eyebrow,
+.hero p,
+.hero-note,
+.panel p,
+.footnote,
+.metric-foot,
+.helper,
+.table th {
+  color: var(--muted);
+}
+
+.side-copy {
+  margin: 16px 0 18px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.nav-title,
+.metric-label,
+.mini-label {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.nav-title {
+  margin: 18px 0 10px;
+}
+
+.nav-group {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-btn {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  padding: 12px 14px;
+  border-radius: 999px;
+  text-align: left;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, rgba(117, 231, 255, 0.28), rgba(75, 125, 255, 0.22));
+}
+
+.status-card {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(117, 231, 255, 0.1), rgba(75, 125, 255, 0.06));
+  border: 1px solid rgba(117, 231, 255, 0.14);
+}
+
+.status-card strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.main {
+  display: grid;
+  gap: 18px;
+}
+
+.hero {
+  padding: 30px;
+  border-radius: 36px;
+  background:
+    radial-gradient(circle at 90% 14%, rgba(117, 231, 255, 0.18), transparent 18%),
+    linear-gradient(135deg, rgba(7, 23, 53, 0.98), rgba(13, 35, 82, 0.95));
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.82fr);
+  gap: 24px;
+  align-items: end;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.hero h1 {
+  margin: 14px 0;
+  font-size: clamp(40px, 6vw, 78px);
+  line-height: 0.92;
+  letter-spacing: -0.08em;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 880px;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hero-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.hero-stat,
+.kpi-card,
+.panel {
+  border-radius: var(--radius-xl);
+}
+
+.hero-stat {
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hero-stat strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 30px;
+  letter-spacing: -0.06em;
+}
+
+.hero-note {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.grid {
+  display: grid;
+  gap: 18px;
+}
+
+.grid.kpis {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.grid.two {
+  grid-template-columns: 1.08fr 0.92fr;
+}
+
+.grid.equal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kpi-card {
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.metric-value {
+  display: block;
+  margin-top: 14px;
+  font-size: 34px;
+  letter-spacing: -0.08em;
+}
+
+.metric-foot {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.panel {
+  padding: 22px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.section {
+  display: none;
+}
+
+.section.active {
+  display: grid;
+  gap: 18px;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.06em;
+}
+
+.panel p {
+  margin: 0 0 16px;
+  line-height: 1.65;
+}
+
+.signal-list,
+.metric-cards,
+.matrix-grid,
+.calibration-grid,
+.stack-list,
+.scenario-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.signal-item,
+.metric-card,
+.matrix-card,
+.calibration-card,
+.stack-item,
+.scenario-card,
+.mini-block {
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.signal-head,
+.metric-head,
+.matrix-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.signal-title,
+.metric-title,
+.matrix-title,
+.scenario-card strong {
+  font-weight: 800;
+}
+
+.helper {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.bar-track {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.09);
+  margin-top: 12px;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--cyan), var(--blue));
+}
+
+.bar-fill.green {
+  background: linear-gradient(90deg, #3fe4bc, var(--green));
+}
+
+.bar-fill.amber {
+  background: linear-gradient(90deg, #ffd276, var(--amber));
+}
+
+.bar-fill.red {
+  background: linear-gradient(90deg, #ff9d9d, var(--red));
+}
+
+.score {
+  font-size: 30px;
+  letter-spacing: -0.08em;
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.mini-value {
+  display: block;
+  margin-top: 8px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.matrix-box {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.matrix-number {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+  letter-spacing: -0.06em;
+}
+
+.calibration-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 84px;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.scenario-card .score {
+  margin-top: 10px;
+}
+
+.callout {
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(117, 231, 255, 0.16);
+  background: linear-gradient(180deg, rgba(117, 231, 255, 0.1), rgba(117, 231, 255, 0.03));
+}
+
+.footnote {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 1200px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: relative;
+    top: 0;
+    height: auto;
+  }
+
+  .hero,
+  .grid.two,
+  .grid.equal,
+  .grid.three {
+    grid-template-columns: 1fr;
+  }
+
+  .grid.kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .app {
+    width: min(100%, calc(100% - 18px));
+    padding-top: 10px;
+  }
+
+  .hero {
+    padding: 22px;
+  }
+
+  .grid.kpis,
+  .mini-grid,
+  .matrix-boxes {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 44px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark">ol</div>
+        <div>
+          <strong>Olist Ops Lab</strong>
+          <span>Marketplace experience intelligence</span>
+        </div>
+      </div>
+
+      <p class="side-copy">
+        A rebuilt executive analytics panel for marketplace operations: the front end now matches the stronger
+        pipeline, output contract, and validation layer behind the repository.
+      </p>
+
+      <div class="nav-title">Navigation</div>
+      <div class="nav-group">
+        <button class="nav-btn active" data-section="overview">Executive overview</button>
+        <button class="nav-btn" data-section="operations">Operations and network</button>
+        <button class="nav-btn" data-section="model">Risk model and validation</button>
+        <button class="nav-btn" data-section="platform">Pipeline and data contract</button>
+        <button class="nav-btn" data-section="scenarios">Business scenarios</button>
+      </div>
+
+      <div class="status-card">
+        <strong>Framing</strong>
+        <div class="footnote">
+          This project is positioned as marketplace analytics and analytical ML, not as a production-grade decision
+          system. The panel highlights business value and trust limits side by side.
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Marketplace analytics | logistics intelligence | reproducible analytical pipeline</div>
+          <h1>When delivery becomes the review.</h1>
+          <p>
+            This dashboard turns the Olist dataset into an executive operating system for customer experience:
+            delivery promise, freight, category exposure, seller complexity, and dissatisfaction risk all connected
+            through one order-experience layer.
+          </p>
+          <div class="chip-row" id="heroChips">
+            <span class="chip">Loading analytical contract...</span>
+          </div>
+        </div>
+
+        <div class="hero-stack">
+          <div class="hero-stat">
+            <span>Best model ROC-AUC</span>
+            <strong id="heroBestModel">--</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Largest route gap</span>
+            <strong id="heroRouteGap">--</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Data contract</span>
+            <strong id="heroContractCount">--</strong>
+          </div>
+          <div class="hero-note">
+            Live view is powered by versioned CSV and JSON exports published from the Python pipeline, then rendered as
+            a static analytical application.
+          </div>
+        </div>
+      </section>
+
+      <section class="section active" id="section-overview">
+        <div class="grid kpis" id="kpiGrid"></div>
+
+        <div class="grid two">
+          <article class="panel">
+            <h2 class="section-title">Pressure map</h2>
+            <p>
+              The operating story is not hidden in the model. It already appears in the descriptive layer: delays,
+              route complexity, freight exposure, and category friction shape review outcomes before any prediction is
+              made.
+            </p>
+            <div class="signal-list" id="pressureMap"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Executive readout</h2>
+            <p>
+              This is the fastest recruiter-facing summary of what the project means from a business and analytics
+              perspective.
+            </p>
+            <div class="signal-list" id="readoutList"></div>
+          </article>
+        </div>
+
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Category exposure</h2>
+            <p>
+              Categories are treated as operating exposure groups, not only as commerce buckets. Volume multiplied by
+              dissatisfaction risk becomes a prioritization lens.
+            </p>
+            <table class="table" id="categoryTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Orders</th>
+                  <th class="num">Low-review rate</th>
+                  <th class="num">Delay rate</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Commercial mix</h2>
+            <p>
+              Payment does not explain dissatisfaction alone, but it adds transaction context and anchors the panel in
+              real marketplace economics.
+            </p>
+            <div class="signal-list" id="paymentList"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="section-operations">
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Same-state vs cross-state routes</h2>
+            <p>
+              Route type behaves like a different operating model. Cross-state delivery carries a materially different
+              time and freight profile.
+            </p>
+            <div class="signal-list" id="routeList"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Route summary</h2>
+            <p>
+              These route-level differences translate directly into SLA pressure, freight intensity, and customer
+              expectation risk.
+            </p>
+            <div class="mini-grid" id="routeSummary"></div>
+            <div class="callout" style="margin-top: 16px;">
+              Key business message: one delivery promise policy is too coarse for both local and cross-state flows.
+            </div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <h2 class="section-title">Monthly volatility</h2>
+          <p>
+            Delay spikes and review deterioration are visible over time, which makes the project useful as an
+            operational review artifact instead of a static one-time analysis.
+          </p>
+          <div class="signal-list" id="monthlyList"></div>
+        </article>
+      </section>
+
+      <section class="section" id="section-model">
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Model performance snapshot</h2>
+            <p>
+              The target is intentionally hard and imbalanced. That makes threshold behavior, recall, and calibration
+              more meaningful than accuracy alone.
+            </p>
+            <div class="metric-cards" id="metricCards"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Feature importance story</h2>
+            <p>
+              The strongest signals line up with the business thesis: delay, delivery duration, order complexity, and
+              route or category structure dominate the dissatisfaction story.
+            </p>
+            <div class="signal-list" id="featureList"></div>
+          </article>
+        </div>
+
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Confusion matrix view</h2>
+            <p>
+              Concrete counts are easier to reason about than metrics alone when the class distribution is uneven.
+            </p>
+            <div class="matrix-grid" id="matrixGrid"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Threshold analysis</h2>
+            <p>
+              Threshold tuning changes how aggressive the risk flag becomes. That matters if the model is used to
+              prioritize interventions rather than score performance in isolation.
+            </p>
+            <table class="table" id="thresholdTable">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Threshold</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">F1</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </article>
+        </div>
+
+        <article class="panel">
+          <h2 class="section-title">Calibration by model</h2>
+          <p>
+            Probability quality matters when predictions may trigger operational actions. This view makes the model
+            layer feel more mature than a default Kaggle-style metric table.
+          </p>
+          <div class="grid equal calibration-grid" id="calibrationGrid"></div>
+        </article>
+      </section>
+
+      <section class="section" id="section-platform">
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Pipeline architecture</h2>
+            <p>
+              The repository now behaves like a small analytical product: raw ingestion, order mart generation,
+              dashboard-facing exports, and validation of the output contract.
+            </p>
+            <div class="stack-list">
+              <div class="stack-item">
+                <strong>1. Raw ingestion</strong>
+                <div class="helper">Reads Olist CSV files from `data/raw/` with a reproducible entry point.</div>
+              </div>
+              <div class="stack-item">
+                <strong>2. Order-experience mart</strong>
+                <div class="helper">Joins orders, items, payments, customers, sellers, and reviews into one business unit.</div>
+              </div>
+              <div class="stack-item">
+                <strong>3. Descriptive serving layer</strong>
+                <div class="helper">Exports route, category, payment, executive, and monthly analytical summaries.</div>
+              </div>
+              <div class="stack-item">
+                <strong>4. ML validation layer</strong>
+                <div class="helper">Adds feature importance, confusion, threshold, and calibration outputs.</div>
+              </div>
+              <div class="stack-item">
+                <strong>5. Dashboard contract tests</strong>
+                <div class="helper">Guards the artifacts that the static site actually consumes.</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Export contract</h2>
+            <p>
+              Making the contract explicit is what turns a portfolio dashboard into a more production-real analytical
+              asset.
+            </p>
+            <div class="stack-list" id="contractList"></div>
+          </article>
+        </div>
+
+        <div class="grid equal">
+          <article class="panel">
+            <h2 class="section-title">Data quality checks</h2>
+            <p>
+              This is a lightweight quality layer, but it still makes the repository stronger by exposing missing
+              reviews, undelivered orders, and dimension coverage gaps explicitly.
+            </p>
+            <div class="mini-grid" id="qualityGrid"></div>
+          </article>
+
+          <article class="panel">
+            <h2 class="section-title">Run metadata</h2>
+            <p>
+              Metadata helps reviewers understand provenance quickly: where the raw data came from, how many models were
+              evaluated, and which serving outputs were generated.
+            </p>
+            <table class="table" id="metadataTable">
+              <tbody></tbody>
+            </table>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="section-scenarios">
+        <div class="grid three scenario-grid" id="scenarioGrid"></div>
+        <article class="panel">
+          <h2 class="section-title">Decision framing</h2>
+          <p>
+            The analytical value of this project is not only predictive. It creates an executive language for deciding
+            where to focus operations, customer communication, and marketplace quality programs.
+          </p>
+          <div class="callout">
+            A recruiter should be able to see three things here: strong data modeling, clear business judgment, and a
+            more mature view of analytical ML than default score reporting.
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const BASE = "data/";
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let current = "";
+  let inQuotes = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    const next = text[index + 1];
+
+    if (char === "\"") {
+      if (inQuotes && next === "\"") {
+        current += "\"";
+        index += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === "," && !inQuotes) {
+      row.push(current);
+      current = "";
+    } else if ((char === "\n" || char === "\r") && !inQuotes) {
+      if (current || row.length) {
+        row.push(current);
+        rows.push(row);
+        row = [];
+        current = "";
+      }
+      if (char === "\r" && next === "\n") {
+        index += 1;
+      }
+    } else {
+      current += char;
+    }
+  }
+
+  if (current || row.length) {
+    row.push(current);
+    rows.push(row);
+  }
+
+  const headers = rows.shift() || [];
+  return rows
+    .filter((entry) => entry.length)
+    .map((entry) => Object.fromEntries(headers.map((header, idx) => [header, entry[idx] ?? ""])));
+}
+
+async function loadCSV(file) {
+  const response = await fetch(BASE + file);
+  if (!response.ok) {
+    throw new Error(`Could not load ${file}`);
+  }
+  return parseCSV(await response.text());
+}
+
+async function loadJSON(file) {
+  const response = await fetch(BASE + file);
+  if (!response.ok) {
+    throw new Error(`Could not load ${file}`);
+  }
+  return response.json();
+}
+
+function number(value) {
+  return Number(value || 0);
+}
+
+function formatInt(value) {
+  return new Intl.NumberFormat("en-US").format(Math.round(number(value)));
+}
+
+function formatMoney(value) {
+  return `R$ ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(number(value))}`;
+}
+
+function formatDecimal(value, digits = 3) {
+  return number(value).toFixed(digits);
+}
+
+function formatPercent(value, digits = 1) {
+  return `${number(value).toFixed(digits)}%`;
+}
+
+function formatShare(value, digits = 1) {
+  return `${(number(value) * 100).toFixed(digits)}%`;
+}
+
+function setSection(sectionName) {
+  document.querySelectorAll(".nav-btn").forEach((button) => {
+    button.classList.toggle("active", button.dataset.section === sectionName);
+  });
+  document.querySelectorAll(".section").forEach((section) => {
+    section.classList.toggle("active", section.id === `section-${sectionName}`);
+  });
+}
+
+function getRouteLabel(value) {
+  return String(value).toLowerCase() === "true" ? "Same-state route" : "Cross-state route";
+}
+
+function averageCalibrationGap(rows) {
+  const gaps = rows.map((row) => Math.abs(number(row.mean_predicted_probability) - number(row.observed_rate)));
+  return gaps.reduce((sum, value) => sum + value, 0) / gaps.length;
+}
+
+function bestThreshold(thresholds, modelName) {
+  return thresholds
+    .filter((row) => row.model === modelName)
+    .sort((left, right) => number(right.f1) - number(left.f1))[0];
+}
+
+function renderHero(summary, routes, metrics, metadata) {
+  const bestModel = [...metrics].sort((left, right) => number(right.roc_auc) - number(left.roc_auc))[0];
+  const sortedRoutes = [...routes].sort((left, right) => number(right.avg_delivery_days) - number(left.avg_delivery_days));
+  const routeGap = sortedRoutes.length > 1
+    ? number(sortedRoutes[0].avg_delivery_days) - number(sortedRoutes[1].avg_delivery_days)
+    : 0;
+
+  document.getElementById("heroBestModel").textContent = `${bestModel.model} ${formatDecimal(bestModel.roc_auc)}`;
+  document.getElementById("heroRouteGap").textContent = `${formatDecimal(routeGap, 1)} days`;
+  document.getElementById("heroContractCount").textContent = `${metadata.dashboard_exports.length} exports`;
+
+  const chips = [
+    `${formatInt(summary.orders)} orders`,
+    `${formatMoney(summary.total_gmv)} GMV`,
+    `${formatPercent(summary.delay_rate_pct)} delay rate`,
+    `${formatPercent(summary.low_review_rate_pct)} low-review rate`,
+    `${metadata.models.length} evaluated models`
+  ];
+
+  document.getElementById("heroChips").innerHTML = chips.map((chip) => `<span class="chip">${chip}</span>`).join("");
+}
+
+function renderKpis(summary, calibrationRows) {
+  const rfGap = averageCalibrationGap(calibrationRows.filter((row) => row.model === "Random Forest"));
+  const cards = [
+    { label: "Orders", value: formatInt(summary.orders), foot: "Marketplace demand base" },
+    { label: "Delivered orders", value: formatInt(summary.delivered_orders), foot: "Operationally completed orders" },
+    { label: "GMV", value: formatMoney(summary.total_gmv), foot: "Products plus freight" },
+    { label: "Low-review rate", value: formatPercent(summary.low_review_rate_pct), foot: "Score less than or equal to 2" },
+    { label: "Calibration gap", value: formatDecimal(rfGap), foot: "Random Forest mean absolute gap" }
+  ];
+
+  document.getElementById("kpiGrid").innerHTML = cards.map((card) => `
+    <div class="kpi-card">
+      <span class="metric-label">${card.label}</span>
+      <strong class="metric-value">${card.value}</strong>
+      <div class="metric-foot">${card.foot}</div>
+    </div>
+  `).join("");
+}
+
+function renderPressureMap(summary, routes, categories) {
+  const routeGap = routes.length > 1
+    ? Math.abs(number(routes[0].avg_delivery_days) - number(routes[1].avg_delivery_days))
+    : 0;
+  const topCategory = [...categories]
+    .sort((left, right) => (number(right.orders) * number(right.low_review_rate)) - (number(left.orders) * number(left.low_review_rate)))[0] || {
+      product_category_name_english: "n/a",
+      orders: 0,
+      low_review_rate: 0
+    };
+  const cards = [
+    {
+      title: "Low-review exposure",
+      value: summary.low_review_rate_pct,
+      display: formatPercent(summary.low_review_rate_pct),
+      helper: "Visible dissatisfaction share in delivered reviewed orders",
+      tone: "red"
+    },
+    {
+      title: "Delay pressure",
+      value: summary.delay_rate_pct,
+      display: formatPercent(summary.delay_rate_pct),
+      helper: "Late-versus-promised orders",
+      tone: "amber"
+    },
+    {
+      title: "Route complexity gap",
+      value: routeGap,
+      display: `${formatDecimal(routeGap, 1)} days`,
+      helper: "Average delivery gap between route types",
+      tone: "green"
+    },
+    {
+      title: "Highest category exposure",
+      value: number(topCategory.orders) * number(topCategory.low_review_rate),
+      display: topCategory.product_category_name_english,
+      helper: `${formatInt(topCategory.orders)} orders | ${formatShare(topCategory.low_review_rate)} low-review rate`,
+      tone: "red"
+    }
+  ];
+  const maxValue = Math.max(...cards.map((card) => number(card.value)), 1);
+
+  document.getElementById("pressureMap").innerHTML = cards.map((card) => `
+    <div class="signal-item">
+      <div class="signal-head">
+        <div class="signal-title">${card.title}</div>
+        <div class="score">${card.display}</div>
+      </div>
+      <div class="helper">${card.helper}</div>
+      <div class="bar-track">
+        <div class="bar-fill ${card.tone}" style="width:${Math.max((number(card.value) / maxValue) * 100, 6)}%"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderReadout(summary, routes, payments, categories) {
+  const crossState = routes.find((row) => String(row.same_state).toLowerCase() === "false") || routes[0] || {
+    same_state: false,
+    avg_delivery_days: 0,
+    avg_freight: 0
+  };
+  const sameState = routes.find((row) => String(row.same_state).toLowerCase() === "true") || routes[1] || routes[0] || {
+    same_state: true,
+    avg_delivery_days: 0
+  };
+  const dominantPayment = [...payments].sort((left, right) => number(right.value) - number(left.value))[0] || {
+    payment_type: "n/a",
+    value: 0,
+    transactions: 0
+  };
+  const priorityCategory = [...categories]
+    .sort((left, right) => (number(right.orders) * number(right.low_review_rate)) - (number(left.orders) * number(left.low_review_rate)))[0] || {
+      product_category_name_english: "n/a",
+      low_review_rate: 0
+    };
+
+  const items = [
+    {
+      title: "Core business thesis",
+      copy: "Customer dissatisfaction behaves like the visible end of a logistics chain, not only a product signal."
+    },
+    {
+      title: "Where cost and time expand",
+      copy: `${getRouteLabel(crossState.same_state)} averages ${formatDecimal(crossState.avg_delivery_days, 1)} days and ${formatMoney(crossState.avg_freight)} freight versus ${formatDecimal(sameState.avg_delivery_days, 1)} days locally.`
+    },
+    {
+      title: "Where to act first",
+      copy: `${priorityCategory.product_category_name_english} combines high scale with ${formatShare(priorityCategory.low_review_rate)} low-review risk.`
+    },
+    {
+      title: "Commercial anchor",
+      copy: `${dominantPayment.payment_type} dominates payment value with ${formatMoney(dominantPayment.value)} across ${formatInt(dominantPayment.transactions)} transactions.`
+    }
+  ];
+
+  document.getElementById("readoutList").innerHTML = items.map((item) => `
+    <div class="signal-item">
+      <div class="signal-title">${item.title}</div>
+      <div class="helper">${item.copy}</div>
+    </div>
+  `).join("");
+}
+
+function renderCategoryTable(categories) {
+  const ranked = [...categories]
+    .sort((left, right) => (number(right.orders) * number(right.low_review_rate)) - (number(left.orders) * number(left.low_review_rate)))
+    .slice(0, 6);
+  document.querySelector("#categoryTable tbody").innerHTML = ranked.map((row) => `
+    <tr>
+      <td>${row.product_category_name_english}</td>
+      <td class="num">${formatInt(row.orders)}</td>
+      <td class="num">${formatShare(row.low_review_rate)}</td>
+      <td class="num">${formatShare(row.delay_rate)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderPayments(payments) {
+  const maxTransactions = Math.max(...payments.map((row) => number(row.transactions)), 1);
+  document.getElementById("paymentList").innerHTML = payments.map((row) => `
+    <div class="signal-item">
+      <div class="signal-head">
+        <div class="signal-title">${row.payment_type}</div>
+        <div class="score">${formatInt(row.transactions)}</div>
+      </div>
+      <div class="helper">${formatMoney(row.value)} total payment value | ${formatDecimal(row.avg_installments, 1)} average installments</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(number(row.transactions) / maxTransactions) * 100}%"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderRoutes(routes) {
+  const maxDays = Math.max(...routes.map((row) => number(row.avg_delivery_days)), 1);
+  document.getElementById("routeList").innerHTML = routes.map((row) => `
+    <div class="signal-item">
+      <div class="signal-head">
+        <div class="signal-title">${getRouteLabel(row.same_state)}</div>
+        <div class="score">${formatDecimal(row.avg_delivery_days, 1)}d</div>
+      </div>
+      <div class="helper">${formatMoney(row.avg_freight)} average freight | ${formatPercent(row.delay_rate_pct)} delay rate</div>
+      <div class="bar-track">
+        <div class="bar-fill green" style="width:${(number(row.avg_delivery_days) / maxDays) * 100}%"></div>
+      </div>
+    </div>
+  `).join("");
+
+  const cross = routes.find((row) => String(row.same_state).toLowerCase() === "false") || routes[0] || {
+    avg_delivery_days: 0,
+    avg_freight: 0
+  };
+  const same = routes.find((row) => String(row.same_state).toLowerCase() === "true") || routes[1] || routes[0] || {
+    avg_delivery_days: 0,
+    avg_freight: 0
+  };
+  const summaryCards = [
+    ["Same-state days", `${formatDecimal(same.avg_delivery_days, 1)}d`],
+    ["Cross-state days", `${formatDecimal(cross.avg_delivery_days, 1)}d`],
+    ["Same-state freight", formatMoney(same.avg_freight)],
+    ["Cross-state freight", formatMoney(cross.avg_freight)]
+  ];
+  document.getElementById("routeSummary").innerHTML = summaryCards.map(([label, value]) => `
+    <div class="mini-block">
+      <span class="mini-label">${label}</span>
+      <strong class="mini-value">${value}</strong>
+    </div>
+  `).join("");
+}
+
+function renderMonthly(monthly) {
+  const ranked = [...monthly].sort((left, right) => number(right.delay_rate) - number(left.delay_rate)).slice(0, 6);
+  const maxDelay = Math.max(...ranked.map((row) => number(row.delay_rate)), 1);
+  document.getElementById("monthlyList").innerHTML = ranked.map((row) => `
+    <div class="signal-item">
+      <div class="signal-head">
+        <div class="signal-title">${row.purchase_month}</div>
+        <div class="score">${formatShare(row.delay_rate)}</div>
+      </div>
+      <div class="helper">${formatMoney(row.revenue)} revenue | ${formatDecimal(row.avg_review, 2)} average review | ${formatDecimal(row.avg_delivery_days, 1)} delivery days</div>
+      <div class="bar-track">
+        <div class="bar-fill amber" style="width:${(number(row.delay_rate) / maxDelay) * 100}%"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderModelCards(metrics, thresholds) {
+  document.getElementById("metricCards").innerHTML = metrics.map((row) => {
+    const threshold = bestThreshold(thresholds, row.model);
+    return `
+      <div class="metric-card">
+        <div class="metric-head">
+          <div>
+            <div class="metric-title">${row.model}</div>
+            <div class="helper">Balanced evaluation for a hard, imbalanced CX risk target.</div>
+          </div>
+          <div class="score">${formatDecimal(row.roc_auc)}</div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-block">
+            <span class="mini-label">Accuracy</span>
+            <strong class="mini-value">${formatDecimal(row.accuracy)}</strong>
+          </div>
+          <div class="mini-block">
+            <span class="mini-label">Recall</span>
+            <strong class="mini-value">${formatDecimal(row.recall)}</strong>
+          </div>
+          <div class="mini-block">
+            <span class="mini-label">Precision</span>
+            <strong class="mini-value">${formatDecimal(row.precision)}</strong>
+          </div>
+          <div class="mini-block">
+            <span class="mini-label">Best threshold F1</span>
+            <strong class="mini-value">${formatDecimal(threshold.f1)}</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderFeatures(features) {
+  const maxImportance = Math.max(...features.map((row) => number(row.importance)), 1);
+  document.getElementById("featureList").innerHTML = features.slice(0, 8).map((row, index) => `
+    <div class="signal-item">
+      <div class="signal-head">
+        <div class="signal-title">${row.feature}</div>
+        <div class="score">${formatDecimal(number(row.importance) * 100, 2)}</div>
+      </div>
+      <div class="helper">${index < 2 ? "Primary operating signal" : index < 5 ? "Important supporting signal" : "Secondary but useful context"}</div>
+      <div class="bar-track">
+        <div class="bar-fill ${index < 2 ? "red" : index < 5 ? "amber" : ""}" style="width:${(number(row.importance) / maxImportance) * 100}%"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderConfusion(confusionRows) {
+  document.getElementById("matrixGrid").innerHTML = confusionRows.map((row) => `
+    <div class="matrix-card">
+      <div class="matrix-head">
+        <div class="matrix-title">${row.model}</div>
+        <div class="helper">Predicted low-review risk versus observed outcome.</div>
+      </div>
+      <div class="matrix-boxes">
+        <div class="matrix-box">
+          <span class="mini-label">True negative</span>
+          <strong class="matrix-number">${formatInt(row.true_negative)}</strong>
+        </div>
+        <div class="matrix-box">
+          <span class="mini-label">False positive</span>
+          <strong class="matrix-number">${formatInt(row.false_positive)}</strong>
+        </div>
+        <div class="matrix-box">
+          <span class="mini-label">False negative</span>
+          <strong class="matrix-number">${formatInt(row.false_negative)}</strong>
+        </div>
+        <div class="matrix-box">
+          <span class="mini-label">True positive</span>
+          <strong class="matrix-number">${formatInt(row.true_positive)}</strong>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderThresholds(thresholds) {
+  const rows = [...thresholds]
+    .sort((left, right) => number(right.f1) - number(left.f1))
+    .slice(0, 8);
+  document.querySelector("#thresholdTable tbody").innerHTML = rows.map((row) => `
+    <tr>
+      <td>${row.model}</td>
+      <td>${row.threshold}</td>
+      <td class="num">${formatDecimal(row.precision)}</td>
+      <td class="num">${formatDecimal(row.recall)}</td>
+      <td class="num">${formatDecimal(row.f1)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderCalibration(calibrationRows) {
+  const grouped = calibrationRows.reduce((accumulator, row) => {
+    accumulator[row.model] ||= [];
+    accumulator[row.model].push(row);
+    return accumulator;
+  }, {});
+
+  document.getElementById("calibrationGrid").innerHTML = Object.entries(grouped).map(([model, rows]) => {
+    const maxObserved = Math.max(...rows.map((row) => number(row.observed_rate)), 1);
+    const gap = averageCalibrationGap(rows);
+    return `
+      <div class="calibration-card">
+        <strong>${model}</strong>
+        ${rows.map((row) => `
+          <div class="calibration-row">
+            <div class="mini-label">Bin ${row.bin}</div>
+            <div class="bar-track">
+              <div class="bar-fill green" style="width:${(number(row.observed_rate) / maxObserved) * 100}%"></div>
+            </div>
+            <div class="helper">${formatShare(row.observed_rate)}</div>
+          </div>
+          <div class="helper">Predicted ${formatShare(row.mean_predicted_probability)} | Observed ${formatShare(row.observed_rate)}</div>
+        `).join("")}
+        <div class="helper" style="margin-top: 10px;">Mean absolute calibration gap: ${formatDecimal(gap)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderPlatform(metadata, quality) {
+  document.getElementById("contractList").innerHTML = metadata.dashboard_exports.map((item) => `
+    <div class="stack-item">
+      <strong>${item}</strong>
+      <div class="helper">Versioned analytical export consumed by the site or used for model review.</div>
+    </div>
+  `).join("");
+
+  const qualityCards = [
+    ["Missing review share", formatShare(quality.missing_review_share)],
+    ["Undelivered share", formatShare(quality.undelivered_share)],
+    ["Missing seller state", formatShare(quality.missing_seller_state_share)],
+    ["Missing category", formatShare(quality.missing_category_share)]
+  ];
+  document.getElementById("qualityGrid").innerHTML = qualityCards.map(([label, value]) => `
+    <div class="mini-block">
+      <span class="mini-label">${label}</span>
+      <strong class="mini-value">${value}</strong>
+    </div>
+  `).join("");
+
+  const rows = [
+    ["Raw directory", metadata.raw_dir],
+    ["Sample mode", metadata.sample_orders === null ? "Full dataset" : metadata.sample_orders],
+    ["Test rows", formatInt(metadata.test_rows)],
+    ["Models", metadata.models.join(", ")],
+    ["Export count", metadata.dashboard_exports.length]
+  ];
+  document.querySelector("#metadataTable tbody").innerHTML = rows.map(([label, value]) => `
+    <tr>
+      <th>${label}</th>
+      <td>${value}</td>
+    </tr>
+  `).join("");
+}
+
+function renderScenarios(summary, routes, categories, thresholds) {
+  const cross = routes.find((row) => String(row.same_state).toLowerCase() === "false") || routes[0] || {
+    avg_delivery_days: 0,
+    avg_freight: 0
+  };
+  const topCategory = [...categories]
+    .sort((left, right) => (number(right.orders) * number(right.low_review_rate)) - (number(left.orders) * number(left.low_review_rate)))[0] || {
+      product_category_name_english: "n/a",
+      orders: 0,
+      low_review_rate: 0
+    };
+  const bestRfThreshold = bestThreshold(thresholds, "Random Forest") || { positive_predictions: 0 };
+
+  const delayedOrders = Math.round(number(summary.delivered_orders) * number(summary.delay_rate_pct) / 100);
+  const rescueOpportunity = Math.round(delayedOrders * 0.15);
+  const categoryExposure = Math.round(number(topCategory.orders) * number(topCategory.low_review_rate));
+  const flaggedOrders = Math.round(number(bestRfThreshold.positive_predictions));
+
+  const cards = [
+    {
+      title: "Delay rescue program",
+      copy: "If the operation proactively triaged 15% of delayed orders, it would create a concrete intervention queue rather than waiting for ratings to fall.",
+      value: `${formatInt(rescueOpportunity)} orders`
+    },
+    {
+      title: "Category quality focus",
+      copy: `${topCategory.product_category_name_english} is the strongest first candidate for a joint seller, freight, and promise review.`,
+      value: `${formatInt(categoryExposure)} exposed orders`
+    },
+    {
+      title: "Cross-state SLA policy",
+      copy: `Cross-state routes average ${formatDecimal(cross.avg_delivery_days, 1)} days and should be treated as a separate promise-control lane.`,
+      value: formatMoney(cross.avg_freight)
+    },
+    {
+      title: "Analytical ML triage",
+      copy: `At the strongest Random Forest threshold, the model would flag a focused set of likely friction cases for review.`,
+      value: `${formatInt(flaggedOrders)} flagged orders`
+    }
+  ];
+
+  document.getElementById("scenarioGrid").innerHTML = cards.map((card) => `
+    <div class="scenario-card">
+      <strong>${card.title}</strong>
+      <div class="helper">${card.copy}</div>
+      <div class="score">${card.value}</div>
+    </div>
+  `).join("");
+}
+
+async function init() {
+  const [
+    executiveSummary,
+    monthly,
+    payments,
+    routes,
+    categories,
+    metrics,
+    features,
+    qualityRows,
+    calibrationRows,
+    confusionRows,
+    thresholds,
+    metadata
+  ] = await Promise.all([
+    loadCSV("executive_summary.csv"),
+    loadCSV("monthly_orders_revenue.csv"),
+    loadCSV("payment_summary.csv"),
+    loadCSV("same_state_vs_cross_state_delivery.csv"),
+    loadCSV("top_categories_summary.csv"),
+    loadCSV("model_metrics.csv"),
+    loadCSV("feature_importance.csv"),
+    loadCSV("data_quality_summary.csv"),
+    loadCSV("calibration_by_model.csv"),
+    loadCSV("confusion_matrix_summary.csv"),
+    loadCSV("threshold_metrics.csv"),
+    loadJSON("model_run_metadata.json")
+  ]);
+
+  const summary = executiveSummary[0];
+  const quality = qualityRows[0];
+
+  renderHero(summary, routes, metrics, metadata);
+  renderKpis(summary, calibrationRows);
+  renderPressureMap(summary, routes, categories);
+  renderReadout(summary, routes, payments, categories);
+  renderCategoryTable(categories);
+  renderPayments(payments);
+  renderRoutes(routes);
+  renderMonthly(monthly);
+  renderModelCards(metrics, thresholds);
+  renderFeatures(features);
+  renderConfusion(confusionRows);
+  renderThresholds(thresholds);
+  renderCalibration(calibrationRows);
+  renderPlatform(metadata, quality);
+  renderScenarios(summary, routes, categories, thresholds);
+}
+
+document.querySelectorAll(".nav-btn").forEach((button) => {
+  button.addEventListener("click", () => setSection(button.dataset.section));
+});
+
+init().catch((error) => {
+  console.error(error);
+  document.getElementById("heroChips").innerHTML = "<span class=\"chip\">Dashboard failed to load analytical outputs.</span>";
+});
+</script>
+</body>
+</html>

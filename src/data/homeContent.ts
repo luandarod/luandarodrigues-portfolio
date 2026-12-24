@@ -374,6 +374,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
         metaLine: 'Machine Learning · Clinical Risk · Scikit-learn · Responsible ML',
         actions: [
+          { label: 'Open panel', href: '/dashboards/heart-disease-risk-prediction/' },
           { label: 'Open repository', href: 'https://github.com/luandarod/heart-disease-risk-prediction', external: true },
         ],
       },
@@ -390,6 +391,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
         metaLine: 'SQL · Logistics · Customer Experience · Operational Analytics',
         actions: [
+          { label: 'Open panel', href: '/dashboards/olist-delivery-experience-analytics/' },
           { label: 'Open repository', href: 'https://github.com/luandarod/olist-delivery-experience-analytics', external: true },
         ],
       },
@@ -695,6 +697,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
         metaLine: 'Machine Learning · Clinical Risk · Scikit-learn · Responsible ML',
         actions: [
+          { label: 'Abrir painel', href: '/dashboards/heart-disease-risk-prediction/' },
           { label: 'Abrir repositório', href: 'https://github.com/luandarod/heart-disease-risk-prediction', external: true },
         ],
       },
@@ -711,6 +714,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
         metaLine: 'SQL · Logística · Customer Experience · Operational Analytics',
         actions: [
+          { label: 'Abrir painel', href: '/dashboards/olist-delivery-experience-analytics/' },
           { label: 'Abrir repositório', href: 'https://github.com/luandarod/olist-delivery-experience-analytics', external: true },
         ],
       },
