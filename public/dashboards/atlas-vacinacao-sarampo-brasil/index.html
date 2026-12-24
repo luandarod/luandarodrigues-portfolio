@@ -82,6 +82,20 @@ a.back:hover{color:var(--ink)}
   </div>
 </section>
 
+<section id="ponte" hidden>
+  <div class="glass panel">
+    <h2>A série que atravessa 2022</h2>
+    <p class="lead">Até 2022 a cobertura vinha do SI-PNI antigo, agregada. De 2023 em diante o registro passou a ser individual, na RNDS, e a base antiga parou. Emendar as duas séries oficiais criaria uma tendência falsa, porque o cálculo mudou junto com o sistema. A saída foi recalcular os dois lados com a mesma conta: primeiras doses de tríplice viral em crianças de 1 ano, sobre nascidos vivos do ano anterior. Um método só, de ponta a ponta.</p>
+    <div id="chart-ponte"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:#2f5d4f"></span>SI-PNI antigo, recalculado</span>
+      <span><span class="sw" style="background:#9c6b1f"></span>PNI novo, pela RNDS</span>
+      <span><span class="sw" style="background:#b9b3a8"></span>Meta 95%</span>
+    </div>
+    <p class="note" id="nota-ponte"></p>
+  </div>
+</section>
+
 <section id="denominador" hidden>
   <div class="glass panel">
     <h2>Recalcular o denominador</h2>
@@ -379,6 +393,46 @@ function tabela(el, cols, linhas) {
     }
   } catch (e) {
     // sem a triagem regional a página segue inteira, só sem essa seção
+  }
+
+  if (resumo.ponte && resumo.ponte.serie_ponte) {
+    const sp = resumo.ponte.serie_ponte;
+    const anosP = Object.keys(sp);
+    document.getElementById("ponte").hidden = false;
+    const W = 860, H = 330, pad = {t: 20, r: 20, b: 36, l: 46};
+    const x = i => pad.l + i * (W - pad.l - pad.r) / (anosP.length - 1);
+    const y = v => pad.t + (100 - Math.max(40, v)) * (H - pad.t - pad.b) / 60;
+    const novo = a => sp[a].origem.startsWith("PNI novo");
+    const corte = anosP.findIndex(novo);
+    const trecho = (de, ate, cor, tracejado) => {
+      const pts = anosP.slice(de, ate).map((a, k) => `${x(de + k)},${y(sp[a].mediana)}`).join(" ");
+      return `<polyline points="${pts}" fill="none" stroke="${cor}" stroke-width="2.5" stroke-linejoin="round"${tracejado ? ' stroke-dasharray="6 4"' : ""}/>`;
+    };
+    const pontos = anosP.map((a, i) =>
+      `<circle cx="${x(i)}" cy="${y(sp[a].mediana)}" r="4" fill="${novo(a) ? "#9c6b1f" : "#2f5d4f"}"${sp[a].completo === false ? ' fill-opacity="0.35"' : ""}/>`).join("");
+    const rotulos = anosP.map((a, i) =>
+      `<text x="${x(i)}" y="${y(sp[a].mediana) - 12}" font-size="11" text-anchor="middle" fill="${novo(a) ? "#9c6b1f" : "#2f5d4f"}" font-family="IBM Plex Mono,monospace">${sp[a].mediana.toFixed(0)}</text>`).join("");
+    const grade = [50, 60, 70, 80, 90, 100].map(v =>
+      `<line x1="${pad.l}" y1="${y(v)}" x2="${W - pad.r}" y2="${y(v)}" stroke="rgba(9,9,9,.08)"/>
+       <text x="${pad.l - 8}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#6d6860" font-family="IBM Plex Mono,monospace">${v}</text>`).join("");
+    const eixo = anosP.map((a, i) =>
+      `<text x="${x(i)}" y="${H - 12}" font-size="11" text-anchor="middle" fill="#6d6860" font-family="IBM Plex Mono,monospace">${a}</text>`).join("");
+    const divisor = corte > 0
+      ? `<line x1="${x(corte) - (x(corte) - x(corte - 1)) / 2}" y1="${pad.t}" x2="${x(corte) - (x(corte) - x(corte - 1)) / 2}" y2="${H - pad.b}" stroke="rgba(9,9,9,.25)" stroke-dasharray="3 3"/>
+         <text x="${x(corte) - (x(corte) - x(corte - 1)) / 2 + 6}" y="${pad.t + 12}" font-size="10" fill="#6d6860" font-family="IBM Plex Mono,monospace">troca de sistema</text>`
+      : "";
+    document.getElementById("chart-ponte").innerHTML =
+      `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Cobertura recalculada de ${anosP[0]} a ${anosP[anosP.length - 1]}">
+        ${grade}${divisor}
+        <line x1="${pad.l}" y1="${y(95)}" x2="${W - pad.r}" y2="${y(95)}" stroke="#b9b3a8" stroke-width="1.5" stroke-dasharray="5 4"/>
+        ${corte > 0 ? trecho(0, corte, "#2f5d4f", false) + trecho(corte - 1, anosP.length, "#9c6b1f", true) : trecho(0, anosP.length, "#2f5d4f", false)}
+        ${pontos}${rotulos}${eixo}
+      </svg>`;
+    const parciais = anosP.filter(a => sp[a].completo === false);
+    document.getElementById("nota-ponte").textContent =
+      `Mediana municipal da cobertura recalculada, de ${anosP[0]} a ${anosP[anosP.length - 1]}. ` +
+      `O lado tracejado vem dos ${fmt(resumo.ponte.municipios_rnds)} municípios com registro individual na RNDS.` +
+      (parciais.length ? ` ${parciais.join(" e ")} ainda ${parciais.length > 1 ? "estão incompletos" : "está incompleto"}: ponto mais claro no gráfico.` : "");
   }
 })();
 </script>
