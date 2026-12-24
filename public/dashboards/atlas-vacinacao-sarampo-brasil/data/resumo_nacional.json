@@ -2,6 +2,7 @@
   "fonte": "TabNet/DATASUS — Imunizações, Cobertura (SI-PNI/CGPNI/DEIDT/SVS/MS)",
   "extraido_em": "2026-12-24",
   "periodo": "2015-2022",
+  "ano_mais_recente": "2022",
   "municipios": 5570,
   "serie_d1": {
     "2015": {
@@ -88,8 +89,8 @@
     }
   },
   "com_alerta_de_qualidade": 1548,
-  "abaixo_meta_2022": 3085,
-  "oito_anos_abaixo": 306,
+  "abaixo_meta_ultimo_ano": 3085,
+  "todos_os_anos_abaixo": 306,
   "nunca_abaixo": 138,
   "por_uf": [
     {

@@ -99,7 +99,7 @@ a.back:hover{color:var(--ink)}
       <span class="note" id="contagem" style="margin:0"></span>
     </div>
     <div class="scroll"><table id="tbl-mun"></table></div>
-    <p class="note">Mostrando os primeiros 400 resultados do filtro. A triagem completa dos 5.570 municípios está no CSV: <a href="data/triagem_cobertura_municipal.csv" style="color:var(--ink)">triagem_cobertura_municipal.csv</a>.</p>
+    <p class="note">Mostrando os primeiros 400 resultados do filtro. A triagem completa está no CSV: <a href="data/triagem_cobertura_municipal.csv" style="color:var(--ink)">triagem_cobertura_municipal.csv</a>.</p>
   </div>
 </section>
 
@@ -145,7 +145,25 @@ a.back:hover{color:var(--ink)}
 </main>
 
 <script>
-const BASE = "data/";
+// O repositório do projeto se reextrai do TabNet todo mês pelo GitHub Actions.
+// O painel lê de lá primeiro e cai para a cópia local se a rede falhar, para
+// nunca mostrar tela vazia por causa de uma fonte remota fora do ar.
+const REMOTO = "https://raw.githubusercontent.com/luandarod/atlas-vacinacao-sarampo-brasil/main/outputs/";
+const LOCAL = "data/";
+let origem = "remota";
+
+async function carregar(arquivo) {
+  try {
+    const r = await fetch(REMOTO + arquivo, {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    return await r.text();
+  } catch (e) {
+    origem = "local";
+    const r = await fetch(LOCAL + arquivo);
+    if (!r.ok) throw new Error("nem remoto nem local responderam para " + arquivo);
+    return await r.text();
+  }
+}
 const fmt = n => n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", {maximumFractionDigits: 2});
 const pp = n => n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
@@ -204,51 +222,58 @@ function tabela(el, cols, linhas) {
 }
 
 (async function () {
-  const [resumo, csv] = await Promise.all([
-    fetch(BASE + "resumo_nacional.json").then(r => r.json()),
-    fetch(BASE + "triagem_cobertura_municipal.csv").then(r => r.text()),
+  const [resumoTxt, csv] = await Promise.all([
+    carregar("resumo_nacional.json"),
+    carregar("triagem_cobertura_municipal.csv"),
   ]);
+  const resumo = JSON.parse(resumoTxt);
+  const ano = resumo.ano_mais_recente || Object.keys(resumo.serie_d1).pop();
+  const colD1 = "d1_" + ano, colD2 = "d2_" + ano;
   const mun = parseCSV(csv).map(r => ({
     ...r,
-    uf: UF_DE[+r.cod_ibge.slice(0, 2)] || "",
-    d1: r.d1_2022 === "" ? null : +r.d1_2022,
-    d2: r.d2_2022 === "" ? null : +r.d2_2022,
+    uf: r.uf || UF_DE[+r.cod_ibge.slice(0, 2)] || "",
+    d1: r[colD1] === "" || r[colD1] === undefined ? null : +r[colD1],
+    d2: r[colD2] === "" || r[colD2] === undefined ? null : +r[colD2],
     deficit: r.deficit_acumulado_pp === "" ? null : +r.deficit_acumulado_pp,
     desist: r.desistencia_d1_d2_pp === "" ? null : +r.desistencia_d1_d2_pp,
     anos: +r.anos_abaixo_da_meta,
     alerta: r.qualidade_do_dado !== "sem alerta",
   }));
 
-  const d1_22 = resumo.serie_d1["2022"], d2_22 = resumo.serie_d2["2022"];
+  const d1_22 = resumo.serie_d1[ano], d2_22 = resumo.serie_d2[ano];
   document.getElementById("fonte").innerHTML =
-    `FONTE: ${resumo.fonte}<br>PERÍODO: ${resumo.periodo} · ${fmt(resumo.municipios)} municípios · extraído em ${resumo.extraido_em}`;
+    `FONTE: ${resumo.fonte}<br>PERÍODO: ${resumo.periodo} · ${fmt(resumo.municipios)} municípios · extraído em ${resumo.extraido_em}` +
+    `<br>ATUALIZAÇÃO: automática, mensal, a partir do <a href="https://github.com/luandarod/atlas-vacinacao-sarampo-brasil" style="color:inherit;border-bottom:1px solid var(--line)">repositório do projeto</a> (leitura ${origem})`;
 
   document.getElementById("figs").innerHTML = [
     ["", fmt(resumo.municipios), "municípios na triagem, cobertura de tríplice viral ano a ano"],
-    ["bad", fmt(d2_22.abaixo_meta), `municípios abaixo da meta na segunda dose em 2022, de ${fmt(d2_22.municipios_com_dado)} com registro`],
-    ["bad", fmt(resumo.nunca_abaixo), "municípios que nunca ficaram abaixo da meta na primeira dose em oito anos"],
+    ["bad", fmt(d2_22.abaixo_meta), `municípios abaixo da meta na segunda dose em ${ano}, de ${fmt(d2_22.municipios_com_dado)} com registro`],
+    ["bad", fmt(resumo.nunca_abaixo), `municípios que nunca ficaram abaixo da meta na primeira dose em ${Object.keys(resumo.serie_d1).length} anos`],
     ["", fmt(resumo.com_alerta_de_qualidade), "municípios com ao menos um registro implausível, sinalizado e não descartado"],
   ].map(([cls, n, l]) => `<div class="glass fig ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
 
   chart(resumo);
+  const anosLista = Object.keys(resumo.serie_d1);
+  const primeiro = anosLista[0];
+  const piorAno = anosLista.reduce((a, b) => resumo.serie_d1[b].mediana < resumo.serie_d1[a].mediana ? b : a);
   document.getElementById("serie-nota").textContent =
-    `A mediana da primeira dose vai de ${pp(resumo.serie_d1["2015"].mediana)}% em 2015 a ${pp(resumo.serie_d1["2021"].mediana)}% em 2021 e volta a ${pp(d1_22.mediana)}% em 2022. A segunda dose sai de ${pp(resumo.serie_d2["2015"].mediana)}% e termina em ${pp(d2_22.mediana)}%, sem recuperação. Municípios abaixo da meta na segunda dose: ${fmt(resumo.serie_d2["2015"].abaixo_meta)} em 2015, ${fmt(d2_22.abaixo_meta)} em 2022.`;
+    `A mediana da primeira dose vai de ${pp(resumo.serie_d1[primeiro].mediana)}% em ${primeiro} ao fundo de ${pp(resumo.serie_d1[piorAno].mediana)}% em ${piorAno} e fecha ${ano} em ${pp(d1_22.mediana)}%. A segunda dose sai de ${pp(resumo.serie_d2[primeiro].mediana)}% e termina em ${pp(d2_22.mediana)}%, sem recuperação. Municípios abaixo da meta na segunda dose: ${fmt(resumo.serie_d2[primeiro].abaixo_meta)} em ${primeiro}, ${fmt(d2_22.abaixo_meta)} em ${ano}.`;
 
   tabela(document.getElementById("tbl-uf"), [
     {rotulo: "UF", get: r => r.uf},
     {rotulo: "Municípios", num: 1, get: r => fmt(r.municipios)},
     {rotulo: "Déficit mediano (p.p.)", num: 1, get: r => pp(r.deficit_mediano_pp)},
-    {rotulo: "Abaixo da meta D1 2022", num: 1, get: r => `${pp(r.pct_abaixo_d1)}%`},
-    {rotulo: "Abaixo da meta D2 2022", num: 1, get: r => `${pp(r.pct_abaixo_d2)}%`},
+    {rotulo: "Abaixo da meta D1 " + ano, num: 1, get: r => `${pp(r.pct_abaixo_d1)}%`},
+    {rotulo: "Abaixo da meta D2 " + ano, num: 1, get: r => `${pp(r.pct_abaixo_d2)}%`},
   ], resumo.por_uf);
 
   const colsMun = [
     {rotulo: "#", num: 1, get: r => r.ordem_revisao},
     {rotulo: "Município", get: r => `${r.municipio} <span class="ok">${r.uf}</span>`},
     {rotulo: "Déficit acum. (p.p.)", num: 1, get: r => pp(r.deficit)},
-    {rotulo: "D1 2022", num: 1, get: r => r.d1 === null ? "—" : pp(r.d1) + "%"},
-    {rotulo: "D2 2022", num: 1, get: r => r.d2 === null ? "—" : pp(r.d2) + "%"},
-    {rotulo: "Anos abaixo", num: 1, get: r => `${r.anos}/8`},
+    {rotulo: "D1 " + ano, num: 1, get: r => r.d1 === null ? "—" : pp(r.d1) + "%"},
+    {rotulo: "D2 " + ano, num: 1, get: r => r.d2 === null ? "—" : pp(r.d2) + "%"},
+    {rotulo: "Anos abaixo", num: 1, get: r => `${r.anos}/${Object.keys(resumo.serie_d1).length}`},
     {rotulo: "Qualidade", get: r => r.alerta ? `<span class="flag">revisar registro</span>` : `<span class="ok">sem alerta</span>`},
   ];
   const tb = document.getElementById("tbl-mun"), cont = document.getElementById("contagem");
