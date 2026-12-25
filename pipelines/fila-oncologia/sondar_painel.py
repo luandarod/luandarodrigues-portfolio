@@ -22,11 +22,9 @@ def main() -> int:
     print(f"falando com o TabNet por {esquema}", flush=True)
     painel = Consulta(*PAINEL, esquema)
 
-    print("\ncampos de período disponíveis:", flush=True)
-    for campo in painel.form.selects:
-        if "ano" in campo.lower():
-            anos = sorted({t for _, t in painel.form.selects[campo] if t.strip().isdigit()})
-            print(f"  {campo}: {anos[0]} a {anos[-1]} ({len(anos)} anos)", flush=True)
+    print(f"\ncampo de período: {painel.campo_periodo}", flush=True)
+    anos = painel.anos_disponiveis()
+    print(f"  cobre {anos[-1]} a {anos[0]} ({len(anos)} anos)", flush=True)
 
     # Uma consulta só responde tudo: anos nas linhas, faixas de tempo nas colunas.
     csv_cru = painel.rodar("Ano do tratamento", "Tempo Tratamento", "Casos",
