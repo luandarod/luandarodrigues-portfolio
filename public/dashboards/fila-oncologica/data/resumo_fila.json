@@ -1,0 +1,744 @@
+{
+  "fonte": "TabNet/DATASUS — Painel-Oncologia (Lei 12.732/2012)",
+  "extraido_em": "2026-12-25",
+  "por_ano_tratamento": [
+    {
+      "rotulo": "2013",
+      "ate_30": 53515,
+      "de_31_a_60": 29110,
+      "mais_de_60": 43191,
+      "sem_informacao": 0,
+      "tratados": 125816,
+      "total": 125816,
+      "pct_acima_60": 34.33,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2014",
+      "ate_30": 49249,
+      "de_31_a_60": 32068,
+      "mais_de_60": 73790,
+      "sem_informacao": 0,
+      "tratados": 155107,
+      "total": 155107,
+      "pct_acima_60": 47.57,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2015",
+      "ate_30": 48382,
+      "de_31_a_60": 32691,
+      "mais_de_60": 80991,
+      "sem_informacao": 0,
+      "tratados": 162064,
+      "total": 162064,
+      "pct_acima_60": 49.97,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2016",
+      "ate_30": 50244,
+      "de_31_a_60": 33703,
+      "mais_de_60": 84539,
+      "sem_informacao": 0,
+      "tratados": 168486,
+      "total": 168486,
+      "pct_acima_60": 50.18,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2017",
+      "ate_30": 52016,
+      "de_31_a_60": 35510,
+      "mais_de_60": 90277,
+      "sem_informacao": 0,
+      "tratados": 177803,
+      "total": 177803,
+      "pct_acima_60": 50.77,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2018",
+      "ate_30": 110490,
+      "de_31_a_60": 35770,
+      "mais_de_60": 97492,
+      "sem_informacao": 0,
+      "tratados": 243752,
+      "total": 243752,
+      "pct_acima_60": 40.0,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2019",
+      "ate_30": 142512,
+      "de_31_a_60": 37879,
+      "mais_de_60": 112156,
+      "sem_informacao": 0,
+      "tratados": 292547,
+      "total": 292547,
+      "pct_acima_60": 38.34,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2020",
+      "ate_30": 127494,
+      "de_31_a_60": 39413,
+      "mais_de_60": 108540,
+      "sem_informacao": 0,
+      "tratados": 275447,
+      "total": 275447,
+      "pct_acima_60": 39.41,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2021",
+      "ate_30": 132651,
+      "de_31_a_60": 42813,
+      "mais_de_60": 117685,
+      "sem_informacao": 0,
+      "tratados": 293149,
+      "total": 293149,
+      "pct_acima_60": 40.15,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2022",
+      "ate_30": 141827,
+      "de_31_a_60": 42502,
+      "mais_de_60": 132962,
+      "sem_informacao": 0,
+      "tratados": 317291,
+      "total": 317291,
+      "pct_acima_60": 41.91,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2023",
+      "ate_30": 152346,
+      "de_31_a_60": 43962,
+      "mais_de_60": 146255,
+      "sem_informacao": 0,
+      "tratados": 342563,
+      "total": 342563,
+      "pct_acima_60": 42.69,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2024",
+      "ate_30": 111621,
+      "de_31_a_60": 45428,
+      "mais_de_60": 148206,
+      "sem_informacao": 0,
+      "tratados": 305255,
+      "total": 305255,
+      "pct_acima_60": 48.55,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2025",
+      "ate_30": 81873,
+      "de_31_a_60": 41520,
+      "mais_de_60": 136497,
+      "sem_informacao": 0,
+      "tratados": 259890,
+      "total": 259890,
+      "pct_acima_60": 52.52,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2026",
+      "ate_30": 41911,
+      "de_31_a_60": 21700,
+      "mais_de_60": 64023,
+      "sem_informacao": 0,
+      "tratados": 127634,
+      "total": 127634,
+      "pct_acima_60": 50.16,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "Sem informação de tratamento",
+      "ate_30": 0,
+      "de_31_a_60": 0,
+      "mais_de_60": 0,
+      "sem_informacao": 2445631,
+      "tratados": 0,
+      "total": 2445631,
+      "pct_acima_60": null,
+      "pct_sem_informacao": 100.0
+    }
+  ],
+  "por_estadiamento": [
+    {
+      "rotulo": "0",
+      "ate_30": 29470,
+      "de_31_a_60": 20417,
+      "mais_de_60": 58112,
+      "sem_informacao": 0,
+      "tratados": 107999,
+      "total": 107999,
+      "pct_acima_60": 53.81,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "1",
+      "ate_30": 33715,
+      "de_31_a_60": 39643,
+      "mais_de_60": 145295,
+      "sem_informacao": 0,
+      "tratados": 218653,
+      "total": 218653,
+      "pct_acima_60": 66.45,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "2",
+      "ate_30": 54329,
+      "de_31_a_60": 82862,
+      "mais_de_60": 276856,
+      "sem_informacao": 0,
+      "tratados": 414047,
+      "total": 414047,
+      "pct_acima_60": 66.87,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "3",
+      "ate_30": 110397,
+      "de_31_a_60": 147274,
+      "mais_de_60": 342854,
+      "sem_informacao": 0,
+      "tratados": 600525,
+      "total": 600525,
+      "pct_acima_60": 57.09,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "4",
+      "ate_30": 141005,
+      "de_31_a_60": 139347,
+      "mais_de_60": 312885,
+      "sem_informacao": 0,
+      "tratados": 593237,
+      "total": 593237,
+      "pct_acima_60": 52.74,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "Não se aplica",
+      "ate_30": 797379,
+      "de_31_a_60": 27431,
+      "mais_de_60": 108749,
+      "sem_informacao": 0,
+      "tratados": 933559,
+      "total": 933559,
+      "pct_acima_60": 11.65,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "Ignorado",
+      "ate_30": 129836,
+      "de_31_a_60": 57095,
+      "mais_de_60": 191853,
+      "sem_informacao": 2445631,
+      "tratados": 378784,
+      "total": 2824415,
+      "pct_acima_60": 50.65,
+      "pct_sem_informacao": 86.59
+    }
+  ],
+  "por_diagnostico": [
+    {
+      "rotulo": "Neoplasias Malignas (Lei no 12.732/12)",
+      "ate_30": 1038493,
+      "de_31_a_60": 498369,
+      "mais_de_60": 1372072,
+      "sem_informacao": 1111817,
+      "tratados": 2908934,
+      "total": 4020751,
+      "pct_acima_60": 47.17,
+      "pct_sem_informacao": 27.65
+    },
+    {
+      "rotulo": "Neoplasias in situ",
+      "ate_30": 24305,
+      "de_31_a_60": 850,
+      "mais_de_60": 4508,
+      "sem_informacao": 311088,
+      "tratados": 29663,
+      "total": 340751,
+      "pct_acima_60": 15.2,
+      "pct_sem_informacao": 91.29
+    },
+    {
+      "rotulo": "Neoplasias de comportamento incerto ou desconhecido",
+      "ate_30": 107735,
+      "de_31_a_60": 6335,
+      "mais_de_60": 17961,
+      "sem_informacao": 653750,
+      "tratados": 132031,
+      "total": 785781,
+      "pct_acima_60": 13.6,
+      "pct_sem_informacao": 83.2
+    },
+    {
+      "rotulo": "C44+C73",
+      "ate_30": 125598,
+      "de_31_a_60": 8515,
+      "mais_de_60": 42063,
+      "sem_informacao": 368976,
+      "tratados": 176176,
+      "total": 545152,
+      "pct_acima_60": 23.88,
+      "pct_sem_informacao": 67.68
+    }
+  ],
+  "por_modalidade": [
+    {
+      "rotulo": "CIRURGIA",
+      "ate_30": 797379,
+      "de_31_a_60": 27431,
+      "mais_de_60": 108749,
+      "sem_informacao": 0,
+      "tratados": 933559,
+      "total": 933559,
+      "pct_acima_60": 11.65,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "QUIMIOTERAPIA",
+      "ate_30": 425284,
+      "de_31_a_60": 380152,
+      "mais_de_60": 865650,
+      "sem_informacao": 0,
+      "tratados": 1671086,
+      "total": 1671086,
+      "pct_acima_60": 51.8,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "RADIOTERAPIA",
+      "ate_30": 70904,
+      "de_31_a_60": 99629,
+      "mais_de_60": 442964,
+      "sem_informacao": 0,
+      "tratados": 613497,
+      "total": 613497,
+      "pct_acima_60": 72.2,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "AMBOS",
+      "ate_30": 2564,
+      "de_31_a_60": 6857,
+      "mais_de_60": 19241,
+      "sem_informacao": 0,
+      "tratados": 28662,
+      "total": 28662,
+      "pct_acima_60": 67.13,
+      "pct_sem_informacao": 0.0
+    },
+    {
+      "rotulo": "Sem informação de tratamento",
+      "ate_30": 0,
+      "de_31_a_60": 0,
+      "mais_de_60": 0,
+      "sem_informacao": 2445631,
+      "tratados": 0,
+      "total": 2445631,
+      "pct_acima_60": null,
+      "pct_sem_informacao": 100.0
+    }
+  ],
+  "por_faixa_etaria": [
+    {
+      "rotulo": "0 a 19 anos",
+      "ate_30": 62007,
+      "de_31_a_60": 6969,
+      "mais_de_60": 13373,
+      "sem_informacao": 72086,
+      "tratados": 82349,
+      "total": 154435,
+      "pct_acima_60": 16.24,
+      "pct_sem_informacao": 46.68
+    },
+    {
+      "rotulo": "20 a 24 anos",
+      "ate_30": 21636,
+      "de_31_a_60": 4488,
+      "mais_de_60": 8587,
+      "sem_informacao": 49600,
+      "tratados": 34711,
+      "total": 84311,
+      "pct_acima_60": 24.74,
+      "pct_sem_informacao": 58.83
+    },
+    {
+      "rotulo": "25 a 29 anos",
+      "ate_30": 30752,
+      "de_31_a_60": 7955,
+      "mais_de_60": 16235,
+      "sem_informacao": 78270,
+      "tratados": 54942,
+      "total": 133212,
+      "pct_acima_60": 29.55,
+      "pct_sem_informacao": 58.76
+    },
+    {
+      "rotulo": "30 a 34 anos",
+      "ate_30": 42020,
+      "de_31_a_60": 13302,
+      "mais_de_60": 29948,
+      "sem_informacao": 101239,
+      "tratados": 85270,
+      "total": 186509,
+      "pct_acima_60": 35.12,
+      "pct_sem_informacao": 54.28
+    },
+    {
+      "rotulo": "35 a 39 anos",
+      "ate_30": 57206,
+      "de_31_a_60": 21456,
+      "mais_de_60": 49748,
+      "sem_informacao": 128929,
+      "tratados": 128410,
+      "total": 257339,
+      "pct_acima_60": 38.74,
+      "pct_sem_informacao": 50.1
+    },
+    {
+      "rotulo": "40 a 44 anos",
+      "ate_30": 76157,
+      "de_31_a_60": 30639,
+      "mais_de_60": 76758,
+      "sem_informacao": 160202,
+      "tratados": 183554,
+      "total": 343756,
+      "pct_acima_60": 41.82,
+      "pct_sem_informacao": 46.6
+    },
+    {
+      "rotulo": "45 a 49 anos",
+      "ate_30": 96356,
+      "de_31_a_60": 40931,
+      "mais_de_60": 105992,
+      "sem_informacao": 184542,
+      "tratados": 243279,
+      "total": 427821,
+      "pct_acima_60": 43.57,
+      "pct_sem_informacao": 43.14
+    },
+    {
+      "rotulo": "50 a 54 anos",
+      "ate_30": 119469,
+      "de_31_a_60": 52737,
+      "mais_de_60": 139455,
+      "sem_informacao": 218157,
+      "tratados": 311661,
+      "total": 529818,
+      "pct_acima_60": 44.75,
+      "pct_sem_informacao": 41.18
+    },
+    {
+      "rotulo": "55 a 59 anos",
+      "ate_30": 148552,
+      "de_31_a_60": 65183,
+      "mais_de_60": 179327,
+      "sem_informacao": 262795,
+      "tratados": 393062,
+      "total": 655857,
+      "pct_acima_60": 45.62,
+      "pct_sem_informacao": 40.07
+    },
+    {
+      "rotulo": "60 a 64 anos",
+      "ate_30": 168498,
+      "de_31_a_60": 72380,
+      "mais_de_60": 209174,
+      "sem_informacao": 298095,
+      "tratados": 450052,
+      "total": 748147,
+      "pct_acima_60": 46.48,
+      "pct_sem_informacao": 39.84
+    },
+    {
+      "rotulo": "65 a 69 anos",
+      "ate_30": 164401,
+      "de_31_a_60": 69062,
+      "mais_de_60": 211239,
+      "sem_informacao": 296784,
+      "tratados": 444702,
+      "total": 741486,
+      "pct_acima_60": 47.5,
+      "pct_sem_informacao": 40.03
+    },
+    {
+      "rotulo": "70 a 74 anos",
+      "ate_30": 132229,
+      "de_31_a_60": 56243,
+      "mais_de_60": 176630,
+      "sem_informacao": 245856,
+      "tratados": 365102,
+      "total": 610958,
+      "pct_acima_60": 48.38,
+      "pct_sem_informacao": 40.24
+    },
+    {
+      "rotulo": "75 a 79 anos",
+      "ate_30": 91635,
+      "de_31_a_60": 40092,
+      "mais_de_60": 124514,
+      "sem_informacao": 173568,
+      "tratados": 256241,
+      "total": 429809,
+      "pct_acima_60": 48.59,
+      "pct_sem_informacao": 40.38
+    },
+    {
+      "rotulo": "80 anos e mais",
+      "ate_30": 85212,
+      "de_31_a_60": 32632,
+      "mais_de_60": 95578,
+      "sem_informacao": 175508,
+      "tratados": 213422,
+      "total": 388930,
+      "pct_acima_60": 44.78,
+      "pct_sem_informacao": 45.13
+    },
+    {
+      "rotulo": "Ignorado",
+      "ate_30": 1,
+      "de_31_a_60": 0,
+      "mais_de_60": 46,
+      "sem_informacao": 0,
+      "tratados": 47,
+      "total": 47,
+      "pct_acima_60": 97.87,
+      "pct_sem_informacao": 0.0
+    }
+  ],
+  "municipal_registros": 76914,
+  "municipal_unidades": 5603,
+  "municipal_ano_referencia": "2023",
+  "municipal_com_volume": 1779,
+  "municipal_mediana_pct_acima_60": 40.54,
+  "municipal_piores": [
+    {
+      "codigo": "312780",
+      "municipio": "GRAO MOGOL",
+      "uf": "MG",
+      "tratados": 33,
+      "pct_acima_60": 81.82
+    },
+    {
+      "codigo": "352260",
+      "municipio": "ITAPIRA",
+      "uf": "SP",
+      "tratados": 122,
+      "pct_acima_60": 76.23
+    },
+    {
+      "codigo": "231410",
+      "municipio": "VICOSA DO CEARA",
+      "uf": "CE",
+      "tratados": 48,
+      "pct_acima_60": 75.0
+    },
+    {
+      "codigo": "330414",
+      "municipio": "QUEIMADOS",
+      "uf": "RJ",
+      "tratados": 143,
+      "pct_acima_60": 74.13
+    },
+    {
+      "codigo": "313930",
+      "municipio": "MANGA",
+      "uf": "MG",
+      "tratados": 34,
+      "pct_acima_60": 73.53
+    },
+    {
+      "codigo": "330400",
+      "municipio": "PIRAI",
+      "uf": "RJ",
+      "tratados": 63,
+      "pct_acima_60": 73.02
+    },
+    {
+      "codigo": "316800",
+      "municipio": "TAIOBEIRAS",
+      "uf": "MG",
+      "tratados": 73,
+      "pct_acima_60": 72.6
+    },
+    {
+      "codigo": "270230",
+      "municipio": "CORURIPE",
+      "uf": "AL",
+      "tratados": 58,
+      "pct_acima_60": 72.41
+    },
+    {
+      "codigo": "353070",
+      "municipio": "MOGI GUACU",
+      "uf": "SP",
+      "tratados": 227,
+      "pct_acima_60": 71.81
+    },
+    {
+      "codigo": "220360",
+      "municipio": "ELISEU MARTINS",
+      "uf": "PI",
+      "tratados": 31,
+      "pct_acima_60": 70.97
+    },
+    {
+      "codigo": "251600",
+      "municipio": "SOLANEA",
+      "uf": "PB",
+      "tratados": 41,
+      "pct_acima_60": 70.73
+    },
+    {
+      "codigo": "210005",
+      "municipio": "ACAILANDIA",
+      "uf": "MA",
+      "tratados": 102,
+      "pct_acima_60": 70.59
+    },
+    {
+      "codigo": "330187",
+      "municipio": "IGUABA GRANDE",
+      "uf": "RJ",
+      "tratados": 77,
+      "pct_acima_60": 70.13
+    },
+    {
+      "codigo": "292170",
+      "municipio": "MORRO DO CHAPEU",
+      "uf": "BA",
+      "tratados": 30,
+      "pct_acima_60": 70.0
+    },
+    {
+      "codigo": "330395",
+      "municipio": "PINHEIRAL",
+      "uf": "RJ",
+      "tratados": 63,
+      "pct_acima_60": 69.84
+    }
+  ],
+  "regiao_saude_registros": 6239,
+  "regiao_saude_unidades": 446,
+  "regiao_saude_ano_referencia": "2023",
+  "regiao_saude_com_volume": 434,
+  "regiao_saude_mediana_pct_acima_60": 42.22,
+  "regiao_saude_piores": [
+    {
+      "codigo": "35141",
+      "regiao_saude": "Baixa Mogiana",
+      "uf": "SP",
+      "tratados": 473,
+      "pct_acima_60": 71.88
+    },
+    {
+      "codigo": "25004",
+      "regiao_saude": "4ª Região",
+      "uf": "PB",
+      "tratados": 152,
+      "pct_acima_60": 71.05
+    },
+    {
+      "codigo": "25003",
+      "regiao_saude": "3ª Região",
+      "uf": "PB",
+      "tratados": 249,
+      "pct_acima_60": 65.46
+    },
+    {
+      "codigo": "29013",
+      "regiao_saude": "Itapetinga",
+      "uf": "BA",
+      "tratados": 219,
+      "pct_acima_60": 65.3
+    },
+    {
+      "codigo": "25005",
+      "regiao_saude": "5ª Região",
+      "uf": "PB",
+      "tratados": 172,
+      "pct_acima_60": 64.53
+    },
+    {
+      "codigo": "25014",
+      "regiao_saude": "14ª Região",
+      "uf": "PB",
+      "tratados": 144,
+      "pct_acima_60": 63.89
+    },
+    {
+      "codigo": "31085",
+      "regiao_saude": "Taiobeiras",
+      "uf": "MG",
+      "tratados": 291,
+      "pct_acima_60": 62.2
+    },
+    {
+      "codigo": "17008",
+      "regiao_saude": "Amor Perfeito",
+      "uf": "TO",
+      "tratados": 124,
+      "pct_acima_60": 62.1
+    },
+    {
+      "codigo": "33001",
+      "regiao_saude": "Baia da Ilha Grande",
+      "uf": "RJ",
+      "tratados": 288,
+      "pct_acima_60": 61.81
+    },
+    {
+      "codigo": "17005",
+      "regiao_saude": "Ilha do Bananal",
+      "uf": "TO",
+      "tratados": 185,
+      "pct_acima_60": 61.62
+    },
+    {
+      "codigo": "29002",
+      "regiao_saude": "Barreiras",
+      "uf": "BA",
+      "tratados": 382,
+      "pct_acima_60": 61.26
+    },
+    {
+      "codigo": "12001",
+      "regiao_saude": "Alto Acre",
+      "uf": "AC",
+      "tratados": 59,
+      "pct_acima_60": 61.02
+    },
+    {
+      "codigo": "27006",
+      "regiao_saude": "6ª Região de Saúde",
+      "uf": "AL",
+      "tratados": 215,
+      "pct_acima_60": 60.93
+    },
+    {
+      "codigo": "25015",
+      "regiao_saude": "15ª Região",
+      "uf": "PB",
+      "tratados": 229,
+      "pct_acima_60": 60.7
+    },
+    {
+      "codigo": "21001",
+      "regiao_saude": "Açailândia",
+      "uf": "MA",
+      "tratados": 208,
+      "pct_acima_60": 60.58
+    }
+  ]
+}
