@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from tabnet import Consulta, ErroDoTabnet, descobrir_esquema, linhas_de  # noqa: E402
+from tabnet import Consulta, ErroDoTabnet, descobrir_esquema  # noqa: E402
 
 PAINEL = ("dhdat", "PAINEL_ONCO/PAINEL_ONCOLOGIABR.def")
 PAUSA = 4          # o TabNet barra consulta em sequência rápida
@@ -41,8 +41,14 @@ CORTES_GEOGRAFICOS = {
 }
 
 
+def contar(csv_cru: str) -> int:
+    """Linhas de dado, qualquer que seja o rótulo: ano, estadiamento, município."""
+    linhas = [l for l in csv_cru.splitlines() if l.strip()]
+    return sum(1 for l in linhas[1:] if ";" in l and not l.lower().startswith('"total'))
+
+
 def salvar(destino: Path, nome: str, csv_cru: str, minimo: int = 1) -> None:
-    n = linhas_de(csv_cru)
+    n = contar(csv_cru)
     if n < minimo:
         raise ErroDoTabnet(f"{nome} voltou com {n} linhas; esperado ao menos {minimo}")
     (destino / f"{nome}.csv").write_text(csv_cru, encoding="utf-8")
