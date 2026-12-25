@@ -312,6 +312,23 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
       },
       {
         number: '02',
+        metric: '53% past the legal deadline',
+        title: 'The Queue Brazil Actually Measures',
+        summary: 'Brazil has promised a national SUS waiting-list panel since 2025 and still has not delivered one. But one queue has been measured case by case since 2013, because a law forced it: cancer. Law 12.732 gives 60 days between diagnosis and the start of treatment. This panel tracks that deadline across every municipality, and finds two things no official dashboard shows. The share of patients treated late fell to 38% in 2019 and has climbed back to 53% since. And the delay is worst in early-stage disease: stage 1 and 2 patients, the ones most likely to be cured, wait longer than stage 4.',
+        cluster: 'health',
+        meta: [
+          { label: 'Scope', title: '13 years, every municipality', text: '5,603 municipalities and 446 health regions, by patient residence, from the DATASUS oncology panel.' },
+          { label: 'Finding', title: 'Delay inverts with severity', text: 'Early-stage cases exceed the deadline far more often than late-stage ones, so early detection is being spent on waiting.' },
+          { label: 'Honesty', title: 'The missing records counted', text: '2,445,631 cases carry no treatment record at all; every rate is computed over treated cases and the gap is shown, not buried.' },
+        ],
+        metaLine: 'Public Health · Waiting Times · Oncology · Health Policy',
+        actions: [
+          { label: 'Open panel', href: '/dashboards/fila-oncologica/' },
+          { label: 'Open repository', href: 'https://github.com/luandarod/luandarodrigues-portfolio/tree/main/pipelines/fila-oncologia', external: true },
+        ],
+      },
+      {
+        number: '03',
         metric: '5,570 municipalities',
         title: 'Measles Vaccination Gap Atlas',
         summary: 'Brazil has no endemic measles transmission, but herd protection is decided municipality by municipality. This atlas screens eight years of measles-mumps-rubella coverage across every Brazilian municipality and ranks where the gap to the 95% target accumulated. The finding that drives it: the first dose fell and partly recovered, while the second dose, the one that closes susceptibility, never did. A separate layer flags implausible records instead of ranking them blindly, because treating bad registration as a coverage gap produces the wrong priority list.',
@@ -328,7 +345,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '03',
+        number: '04',
         metric: '5,567 municipalities',
         title: 'Brazil Telemedicine Access Atlas',
         summary: 'This atlas asks where telemedicine can expand access in Brazil by combining UBS coverage, census-sector population origins, pharmacies, Farmácia Popular, APS coverage, digital readiness and spatial access layers. It separates broad national opportunity from conservative pharmacy-assisted pilots, while keeping insufficient-evidence municipalities outside the ranking.',
@@ -345,7 +362,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '04',
+        number: '05',
         metric: 'Workforce planning layer',
         title: 'Workforce & Labor Market Intelligence',
         summary: 'This project turns fragmented workforce signals into a decision-ready view of retention pressure, labor-market tension and hiring risk. I structured internal people data with external context, KPI logic and interactive filters so the final product can help teams identify where cost, churn risk and talent scarcity converge instead of reading HR metrics in isolation.',
@@ -362,7 +379,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '05',
+        number: '06',
         metric: 'Lakehouse + app',
         title: 'Crypto Market Intelligence Lakehouse',
         summary: 'This platform turns crypto market signals into an analytical product that ranks which assets and narratives deserve attention. I structured public spot, derivatives and on-chain data through a Databricks-oriented bronze-silver-gold flow, then published both a case-study layer and a separate interactive app from the same curated output.',
@@ -379,7 +396,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '06',
+        number: '07',
         metric: '918 observations',
         title: 'Heart Disease Risk Prediction',
         summary: 'This model shows how structured clinical variables can support earlier risk interpretation without pretending to automate diagnosis. With 918 observations and 11 predictors, I compared performance across the main validation metrics, framed the model as analytical support for triage, and made the limits explicit so the result stays useful, cautious and clinically interpretable.',
@@ -396,7 +413,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '07',
+        number: '08',
         metric: '99,441 orders',
         title: 'Brazilian E-Commerce Delivery Experience',
         summary: 'This analysis reveals where logistics friction becomes customer dissatisfaction and which parts of the purchase journey most affect the final experience. Using 99,441 orders plus delivery, freight, seller and review data, I built an operational reading of delays, category behavior and payment patterns so the case supports action on service quality rather than only descriptive reporting.',
@@ -413,7 +430,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '08',
+        number: '09',
         metric: '22,393 films',
         title: 'CineGraph Network Intelligence',
         summary: 'This project shows how graph structure and text signals can turn entertainment data into recommendation logic, discovery paths and cluster insight. I connected films, series, cast relationships and review language into a single analytical network, then used NetworkX and NLP techniques to expose collaboration patterns, thematic proximity and new ways to interpret recommendation behavior beyond simple metadata matching.',
@@ -652,6 +669,23 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
       },
       {
         number: '02',
+        metric: '53% fora do prazo legal',
+        title: 'A Fila que o Brasil Realmente Mede',
+        summary: 'O painel nacional de filas do SUS foi prometido em 2025, depois para o fim de 2026, e não saiu. Mas uma fila o país mede caso a caso desde 2013, porque uma lei obrigou: a do câncer. A Lei 12.732 dá 60 dias entre o diagnóstico e o início do tratamento. Este painel acompanha esse prazo em todos os municípios e encontra duas coisas que nenhum painel oficial mostra. A proporção de pacientes tratados fora do prazo caiu para 38% em 2019 e voltou a subir até 53%. E a demora é pior no câncer inicial: quem está em estádio 1 e 2, com mais chance de cura, espera mais do que quem está em estádio 4.',
+        cluster: 'health',
+        meta: [
+          { label: 'Escopo', title: '13 anos, todos os municípios', text: '5.603 municípios e 446 regiões de saúde, por residência do paciente, a partir do Painel-Oncologia do DATASUS.' },
+          { label: 'Achado', title: 'A espera inverte com a gravidade', text: 'Casos iniciais passam do prazo com muito mais frequência que avançados, então a detecção precoce está sendo gasta na espera.' },
+          { label: 'Honestidade', title: 'O que falta, contado', text: '2.445.631 casos não têm registro de tratamento; toda proporção é calculada sobre quem foi tratado, e o buraco aparece na página.' },
+        ],
+        metaLine: 'Saúde pública · Tempo de espera · Oncologia · Política de saúde',
+        actions: [
+          { label: 'Abrir painel', href: '/dashboards/fila-oncologica/' },
+          { label: 'Abrir repositório', href: 'https://github.com/luandarod/luandarodrigues-portfolio/tree/main/pipelines/fila-oncologia', external: true },
+        ],
+      },
+      {
+        number: '03',
         metric: '5.570 municípios',
         title: 'Atlas de Lacunas Vacinais do Sarampo',
         summary: 'O Brasil segue sem circulação endêmica de sarampo, mas a proteção coletiva se decide município a município. Este atlas faz a triagem de oito anos de cobertura de tríplice viral em todos os municípios brasileiros e ordena onde a lacuna até a meta de 95% se acumulou. O achado que organiza o painel: a primeira dose caiu e se recuperou em parte, enquanto a segunda, que é a que fecha a suscetibilidade, não se recuperou. Uma camada à parte sinaliza registro implausível em vez de ranqueá-lo às cegas, porque tratar falha de registro como lacuna de cobertura produz a lista de prioridade errada.',
@@ -668,7 +702,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '03',
+        number: '04',
         metric: '5.567 municípios',
         title: 'Atlas Nacional de Telemedicina e Acesso Territorial',
         summary: 'Este atlas pergunta onde a telemedicina pode ampliar acesso no Brasil, combinando cobertura de UBS, origens populacionais por setores censitários, farmácias, Farmácia Popular, cobertura APS, prontidão digital e camadas de acesso espacial. Ele separa a oportunidade nacional ampla do piloto conservador em farmácias e mantém municípios com evidência insuficiente fora do ranking.',
@@ -685,7 +719,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '04',
+        number: '05',
         metric: 'Camada de workforce planning',
         title: 'Workforce & Labor Market Intelligence',
         summary: 'Este projeto transforma sinais dispersos de workforce em uma leitura acionável sobre pressão de retenção, tensão de mercado e risco de contratação. Estruturei dados internos de pessoas com contexto externo, lógica de KPI e filtros interativos para que o produto final ajude equipes a identificar onde custo, risco de saída e escassez de talento se concentram, em vez de ler métricas de RH de forma isolada.',
@@ -702,7 +736,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '05',
+        number: '06',
         metric: 'Lakehouse + app',
         title: 'Crypto Market Intelligence Lakehouse',
         summary: 'Esta plataforma transforma sinais de mercado cripto em um produto analítico que destaca quais ativos e narrativas merecem atenção. Estruturei dados públicos de spot, derivativos e on-chain em um fluxo bronze-silver-gold orientado a Databricks, e depois publiquei tanto uma camada de case study quanto um app interativo separado a partir do mesmo output curado.',
@@ -719,7 +753,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '06',
+        number: '07',
         metric: '918 observações',
         title: 'Predição de Risco de Doença Cardíaca',
         summary: 'Este modelo mostra como variáveis clínicas estruturadas podem apoiar interpretação precoce de risco sem fingir automatizar diagnóstico. Com 918 observações e 11 preditores, comparei desempenho nas principais métricas de validação, enquadrei o modelo como suporte analítico para triagem e deixei os limites explícitos para que o resultado permaneça útil, cauteloso e clinicamente interpretável.',
@@ -736,7 +770,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '07',
+        number: '08',
         metric: '99.441 pedidos',
         title: 'Experiência de Entrega no E-Commerce Brasileiro',
         summary: 'Esta análise revela onde o atrito logístico se transforma em insatisfação do cliente e quais partes da jornada de compra mais afetam a experiência final. Com 99.441 pedidos e dados de entrega, frete, sellers e reviews, construí uma leitura operacional de atrasos, comportamento por categoria e padrões de pagamento para apoiar ação sobre qualidade de serviço.',
@@ -753,7 +787,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '08',
+        number: '09',
         metric: '22.393 filmes',
         title: 'CineGraph Network Intelligence',
         summary: 'Este projeto mostra como estrutura de grafo e sinais de texto podem transformar dados de entretenimento em lógica de recomendação, caminhos de descoberta e leitura de clusters. Conectei filmes, séries, relações de elenco e linguagem de reviews em uma única rede analítica, depois usei NetworkX e técnicas de NLP para expor padrões de colaboração, proximidade temática e novas formas de interpretar recomendação além do matching simples por metadados.',

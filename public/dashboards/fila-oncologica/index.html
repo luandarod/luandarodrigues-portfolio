@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Fila que o Brasil Mede — Lei dos 60 dias | Luanda Rodrigues</title>
+<meta name="description" content="Tempo entre diagnóstico e início do tratamento oncológico no SUS, por município e região de saúde, 2013-2026, a partir do Painel-Oncologia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1eb;--ink:#090909;--muted:#6d6860;--line:rgba(9,9,9,.14);--card:rgba(255,252,246,.72);--sage:#c7d6cb;--warm:#e7ded1;--alert:#9c3b28;--d1:#2f5d4f;--d2:#9c3b28}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.55;
+ background:radial-gradient(circle at 18% 6%,rgba(199,214,203,.55),transparent 30%),radial-gradient(circle at 92% 2%,rgba(231,222,209,.7),transparent 24%),var(--bg)}
+main{width:min(1180px,calc(100% - 32px));margin:0 auto;padding-bottom:96px}
+.kicker{font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:11px;color:var(--muted)}
+.display{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.045em;line-height:1.02}
+header{padding:clamp(56px,8vw,104px) 0 40px}
+h1{margin:14px 0 0;font-size:clamp(38px,6vw,68px)}
+.sub{max-width:62ch;margin:18px 0 0;font-size:17px;color:#2b2824}
+.src{margin-top:22px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);line-height:1.8}
+.glass{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(16px);box-shadow:0 24px 80px rgba(9,9,9,.07);border-radius:18px}
+section{margin-top:56px;scroll-margin-top:20px}
+h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.03em;margin:0 0 6px}
+.lead{max-width:70ch;color:#2b2824;margin:0 0 24px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.fig{padding:22px}
+.fig .n{font-family:'Instrument Serif',serif;font-size:clamp(34px,4.6vw,46px);line-height:1;letter-spacing:-.04em}
+.fig .l{margin-top:10px;font-size:13px;color:var(--muted)}
+.fig.bad .n{color:var(--alert)}
+.panel{padding:26px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;position:sticky;top:0;background:#faf8f3}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:rgba(255,253,249,.6)}
+.flag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(156,59,40,.1);color:var(--alert);border:1px solid rgba(156,59,40,.25)}
+.ok{color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:10.5px}
+input[type=search]{width:100%;max-width:380px;padding:11px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.5);font:inherit;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.note{font-size:13.5px;color:var(--muted);margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+ul.lim{margin:0;padding-left:20px;color:#2b2824}
+ul.lim li{margin-bottom:9px}
+.legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-top:8px;font-family:'IBM Plex Mono',monospace}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:6px}
+a.back{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+a.back:hover{color:var(--ink)}
+.warn{border-left:3px solid var(--alert);padding:14px 18px;background:rgba(156,59,40,.05);border-radius:0 12px 12px 0;font-size:14px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="back" href="/">← Luanda Rodrigues</a>
+  <div class="kicker" style="margin-top:28px">Saúde pública · Tempo de espera · Lei 12.732/2012</div>
+  <h1 class="display">A fila que o Brasil<br>realmente mede</h1>
+  <p class="sub">O painel nacional de filas do SUS foi prometido para 2025, depois para o fim de 2026, e não saiu. Mas uma fila o país mede caso a caso desde 2013, porque uma lei obrigou: a do câncer. A Lei 12.732 dá 60 dias entre o diagnóstico e o início do tratamento. Este painel mostra o que acontece com esse prazo, município a município.</p>
+  <div class="src" id="fonte"></div>
+</header>
+
+<section id="numeros">
+  <h2>O prazo legal</h2>
+  <p class="lead">Entre os casos que chegaram a ser tratados, a proporção que começou depois dos 60 dias.</p>
+  <div class="figs" id="figs"></div>
+</section>
+
+<section id="serie">
+  <div class="glass panel">
+    <h2>Treze anos de prazo</h2>
+    <p class="lead">Proporção de casos tratados fora do prazo legal, por ano de tratamento. A melhora entre 2017 e 2019 foi real. O que veio depois também.</p>
+    <div id="chart-serie"></div>
+    <p class="note" id="nota-serie"></p>
+  </div>
+</section>
+
+<section id="estadio">
+  <div class="glass panel">
+    <h2>Quem espera mais é quem tinha mais chance</h2>
+    <p class="lead">Separando por estadiamento, a espera não cresce com a gravidade: ela cai. Os tumores iniciais, que são os de maior chance de cura, são os que mais passam dos 60 dias. É triagem clínica fazendo sentido caso a caso e produzindo um resultado ruim no agregado, porque detecção precoce que espera deixa de ser precoce.</p>
+    <div id="chart-estadio"></div>
+    <p class="note" id="nota-estadio"></p>
+  </div>
+</section>
+
+<section id="geografia">
+  <div class="glass panel">
+    <h2>Onde se espera mais</h2>
+    <p class="lead">Município de residência do paciente, não de tratamento: a fila é de quem mora ali, mesmo que o tratamento aconteça longe. Só entram unidades com volume suficiente para a proporção significar algo.</p>
+    <div class="row">
+      <input type="search" id="busca" placeholder="Filtrar por município, região ou UF" aria-label="Filtrar">
+      <span class="note" id="contagem" style="margin:0"></span>
+      <span class="note" style="margin:0 0 0 auto"><label><input type="checkbox" id="porRegiao"> ver por região de saúde</label></span>
+    </div>
+    <div class="scroll"><table id="tbl"></table></div>
+    <p class="note" id="nota-geo"></p>
+  </div>
+</section>
+
+<section id="buraco">
+  <div class="glass panel">
+    <h2>O buraco no meio do registro</h2>
+    <p class="lead">Antes de qualquer conclusão, o tamanho do que não está medido.</p>
+    <div class="figs" id="figs-buraco" style="margin-bottom:20px"></div>
+    <p>Esses são casos que entraram no painel com diagnóstico e nunca tiveram tratamento registrado. Podem ser pacientes que morreram antes, que foram tratados na rede privada, que abandonaram, ou que foram tratados e o registro não fechou. O painel não distingue, e nenhum número de espera cobre essas pessoas. Toda proporção desta página é calculada sobre quem foi tratado, nunca sobre o total, e é por isso que a conta aparece aqui em vez de ficar numa nota de rodapé.</p>
+  </div>
+</section>
+
+<section id="metodo">
+  <div class="glass panel">
+    <h2>Método e limites</h2>
+    <div class="two">
+      <div>
+        <p style="margin-top:0"><strong>A medida.</strong> O Painel-Oncologia classifica cada caso em até 30 dias, 31 a 60 dias, mais de 60, ou sem informação de tratamento. A proporção aqui é sempre casos acima de 60 dias sobre casos tratados. O recorte geográfico é o município de residência.</p>
+        <p><strong>Volume mínimo.</strong> Município com poucos casos produz proporção instável: dois pacientes mudam dez pontos. A fila só inclui unidades com pelo menos 30 casos tratados no ano de referência, e o número de casos aparece ao lado da proporção.</p>
+      </div>
+      <div>
+        <p style="margin-top:0"><strong>O que isto não é.</strong> Não é a fila do SUS inteira. É a única fila com medida nacional por caso, e vale para oncologia. Consultas, exames e cirurgias eletivas não têm equivalente público, que é exatamente a lacuna que o painel nacional prometido deveria cobrir.</p>
+        <p><strong>Anos recentes.</strong> O painel recebe registro com atraso, então os últimos anos ainda sobem. O ano de referência da fila geográfica é escolhido pelo volume, não pela data.</p>
+        <p><strong>Reprodutibilidade.</strong> Extração, regras e exportação rodam sozinhas uma vez por mês, direto do TabNet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const REMOTO = "data/";
+const fmt = n => n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", {maximumFractionDigits: 0});
+const pct = n => n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%";
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ""; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length === head.length)
+             .map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+
+
+function tabela(el, cols, linhas) {
+  el.innerHTML = `<thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}">${c.rotulo}</th>`).join("")}</tr></thead>` +
+    `<tbody>${linhas.map(r => `<tr>${cols.map(c => `<td class="${c.num ? "num" : ""}">${c.get(r)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+
+
+
+function barras(alvo, itens, cor) {
+  const W = 860, H = 40 + itens.length * 38, esq = 170, dir = 60;
+  const max = Math.max(...itens.map(i => i.valor), 70);
+  const linhas = itens.map((it, i) => {
+    const y = 20 + i * 38;
+    const w = (W - esq - dir) * it.valor / max;
+    return `<text x="${esq - 10}" y="${y + 15}" font-size="12.5" text-anchor="end" fill="#2b2824" font-family="Inter,sans-serif">${it.rotulo}</text>
+      <rect x="${esq}" y="${y}" width="${w}" height="22" rx="4" fill="${typeof cor === "function" ? cor(it) : cor}"/>
+      <text x="${esq + w + 8}" y="${y + 16}" font-size="12" fill="#6d6860" font-family="IBM Plex Mono,monospace">${pct(it.valor)}</text>
+      <text x="${esq + 8}" y="${y + 16}" font-size="11" fill="rgba(255,255,255,.85)" font-family="IBM Plex Mono,monospace">${fmt(it.n)} casos</text>`;
+  }).join("");
+  document.getElementById(alvo).innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img">${linhas}</svg>`;
+}
+
+(async function () {
+  const resumo = await fetch(REMOTO + "resumo_fila.json").then(r => r.json());
+  const serie = resumo.por_ano_tratamento.filter(l => /^\d{4}$/.test(l.rotulo));
+  const ult = serie[serie.length - 1], penult = serie[serie.length - 2];
+  const semInfo = resumo.por_ano_tratamento.find(l => l.sem_informacao > 0) || {sem_informacao: 0};
+  const tratadosTotal = serie.reduce((s, l) => s + l.tratados, 0);
+
+  document.getElementById("fonte").innerHTML =
+    `FONTE: ${resumo.fonte}<br>PERÍODO: ${serie[0].rotulo}-${ult.rotulo} · ${fmt(resumo.municipal_unidades)} municípios · ${fmt(resumo.regiao_saude_unidades)} regiões de saúde · extraído em ${resumo.extraido_em}` +
+    `<br>ATUALIZAÇÃO: automática, mensal, direto do TabNet`;
+
+  document.getElementById("figs").innerHTML = [
+    ["bad", pct(penult.pct_acima_60), `dos casos tratados em ${penult.rotulo} começaram depois dos 60 dias que a lei dá`],
+    ["bad", pct(serie.find(l => l.rotulo === "2019")?.pct_acima_60), "era a proporção em 2019, o melhor ano da série"],
+    ["", fmt(resumo.municipal_com_volume), `municípios com volume suficiente para medir em ${resumo.municipal_ano_referencia}`],
+    ["bad", pct(resumo.municipal_mediana_pct_acima_60), "é a mediana municipal da espera além do prazo"],
+  ].map(([cls, n, l]) => `<div class="glass fig ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+  // --- série ---
+  (function () {
+    const W = 860, H = 330, pad = {t: 20, r: 20, b: 36, l: 46};
+    const x = i => pad.l + i * (W - pad.l - pad.r) / (serie.length - 1);
+    const y = v => pad.t + (70 - v) * (H - pad.t - pad.b) / 50;
+    const pts = serie.map((l, i) => `${x(i)},${y(l.pct_acima_60)}`).join(" ");
+    const grade = [20, 30, 40, 50, 60, 70].map(v =>
+      `<line x1="${pad.l}" y1="${y(v)}" x2="${W - pad.r}" y2="${y(v)}" stroke="rgba(9,9,9,.08)"/>
+       <text x="${pad.l - 8}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#6d6860" font-family="IBM Plex Mono,monospace">${v}%</text>`).join("");
+    const dots = serie.map((l, i) =>
+      `<circle cx="${x(i)}" cy="${y(l.pct_acima_60)}" r="4" fill="#9c3b28"/>
+       <text x="${x(i)}" y="${y(l.pct_acima_60) - 12}" font-size="11" text-anchor="middle" fill="#9c3b28" font-family="IBM Plex Mono,monospace">${l.pct_acima_60.toFixed(0)}</text>
+       <text x="${x(i)}" y="${H - 12}" font-size="11" text-anchor="middle" fill="#6d6860" font-family="IBM Plex Mono,monospace">${l.rotulo}</text>`).join("");
+    document.getElementById("chart-serie").innerHTML =
+      `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Proporção acima de 60 dias por ano">
+        ${grade}<polyline points="${pts}" fill="none" stroke="#9c3b28" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`;
+    document.getElementById("nota-serie").textContent =
+      `De ${serie.find(l => l.rotulo === "2019").pct_acima_60}% em 2019 para ${ult.pct_acima_60}% em ${ult.rotulo}. ` +
+      `São ${fmt(tratadosTotal)} casos tratados no período, dos quais ${fmt(serie.reduce((s, l) => s + l.mais_de_60, 0))} começaram fora do prazo.`;
+  })();
+
+  // --- estadiamento ---
+  (function () {
+    const ordem = {"0": "Estádio 0", "1": "Estádio 1", "2": "Estádio 2", "3": "Estádio 3", "4": "Estádio 4"};
+    const itens = resumo.por_estadiamento
+      .filter(l => ordem[l.rotulo])
+      .map(l => ({rotulo: ordem[l.rotulo], valor: l.pct_acima_60, n: l.tratados}));
+    barras("chart-estadio", itens, it => /1|2/.test(it.rotulo) ? "#9c3b28" : "#b08a6a");
+    const i1 = itens.find(i => i.rotulo === "Estádio 1"), i4 = itens.find(i => i.rotulo === "Estádio 4");
+    document.getElementById("nota-estadio").textContent =
+      `No estádio 1, ${pct(i1.valor)} dos casos passam dos 60 dias. No estádio 4, ${pct(i4.valor)}. ` +
+      `São ${pct(i1.valor - i4.valor).replace("%", "")} pontos percentuais de diferença, na direção contrária à intuição.`;
+  })();
+
+  // --- geografia ---
+  const [csvMun, csvReg] = await Promise.all([
+    fetch(REMOTO + "tempo_tratamento_municipal.csv").then(r => r.text()),
+    fetch(REMOTO + "tempo_tratamento_regiao_saude.csv").then(r => r.text()),
+  ]);
+  const prep = (txt, campo, ano) => parseCSV(txt)
+    .filter(r => r.ano_diagnostico === ano && +r.tratados >= 30)
+    .map(r => ({nome: r[campo], uf: r.uf, tratados: +r.tratados,
+                acima: r.pct_acima_60 === "" ? null : +r.pct_acima_60,
+                sem: r.pct_sem_informacao === "" ? null : +r.pct_sem_informacao}))
+    .sort((a, b) => b.acima - a.acima);
+  const dados = {
+    municipio: prep(csvMun, "municipio", resumo.municipal_ano_referencia),
+    regiao: prep(csvReg, "regiao_saude", resumo.regiao_saude_ano_referencia),
+  };
+  const cols = rotulo => [
+    {rotulo: "#", num: 1, get: (r, i) => r.__i},
+    {rotulo: rotulo, get: r => `${r.nome} <span class="ok">${r.uf}</span>`},
+    {rotulo: "Acima de 60 dias", num: 1, get: r => pct(r.acima)},
+    {rotulo: "Casos tratados", num: 1, get: r => fmt(r.tratados)},
+    {rotulo: "Sem registro de tratamento", num: 1, get: r => pct(r.sem)},
+  ];
+  const tb = document.getElementById("tbl");
+  const render = () => {
+    const porRegiao = document.getElementById("porRegiao").checked;
+    const base = porRegiao ? dados.regiao : dados.municipio;
+    const f = (document.getElementById("busca").value || "").trim().toLowerCase();
+    const sel = (f ? base.filter(r => (r.nome + " " + r.uf).toLowerCase().includes(f)) : base)
+      .map((r, i) => ({...r, __i: i + 1}));
+    tabela(tb, cols(porRegiao ? "Região de saúde" : "Município de residência"), sel.slice(0, 400));
+    document.getElementById("contagem").textContent =
+      `${fmt(sel.length)} ${porRegiao ? "regiões" : "municípios"} com ao menos 30 casos tratados`;
+    document.getElementById("nota-geo").textContent =
+      `Ano de referência ${porRegiao ? resumo.regiao_saude_ano_referencia : resumo.municipal_ano_referencia}, ` +
+      `escolhido por ser o de maior volume registrado. Mediana: ` +
+      `${pct(porRegiao ? resumo.regiao_saude_mediana_pct_acima_60 : resumo.municipal_mediana_pct_acima_60)}.`;
+  };
+  document.getElementById("busca").addEventListener("input", render);
+  document.getElementById("porRegiao").addEventListener("change", render);
+  render();
+
+  // --- buraco de registro ---
+  const totalPainel = tratadosTotal + semInfo.sem_informacao;
+  document.getElementById("figs-buraco").innerHTML = [
+    [fmt(semInfo.sem_informacao), "casos no painel sem nenhum registro de tratamento"],
+    [pct(100 * semInfo.sem_informacao / totalPainel), "do que o painel registra desde 2013"],
+    [fmt(tratadosTotal), "casos com tratamento registrado, a base de toda proporção desta página"],
+  ].map(([n, l]) => `<div class="glass fig"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+})();
+</script>
+</body>
+</html>
