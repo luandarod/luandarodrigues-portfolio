@@ -1,5 +1,9 @@
 """Cliente mínimo do TabNet/DATASUS, sem dependências externas.
 
+CÓPIA CANÔNICA. Outros projetos que falam com o TabNet mantêm uma cópia
+vendorizada deste arquivo e um teste que falha quando as duas divergem.
+Corrija aqui primeiro.
+
 O TabNet não tem API. O caminho é o mesmo que um humano faria no navegador: ler
 o formulário, montar a consulta e pegar o CSV que ele gera do lado do servidor.
 O formulário é lido a cada execução em vez de ter parâmetros fixos no código,

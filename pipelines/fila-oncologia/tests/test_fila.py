@@ -1,0 +1,100 @@
+"""Testes do que o painel da fila publica, sobre amostras do TabNet.
+
+O cliente do TabNet aqui é cópia vendorizada: a origem fica no repositório
+atlas-vacinacao-sarampo-brasil. Um dos testes falha quando as duas divergem,
+para que uma correção feita lá não se perca aqui.
+"""
+from __future__ import annotations
+
+import hashlib
+import sys
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+PIPELINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PIPELINE))
+
+from construir_fila import inteiro, ler, metricas, separar_codigo  # noqa: E402
+from tabnet import MOTORES, Consulta, LeitorDeFormulario  # noqa: E402
+
+AMOSTRAS = Path(__file__).parent / "amostras"
+CANONICO = ("https://raw.githubusercontent.com/luandarod/"
+            "atlas-vacinacao-sarampo-brasil/main/scripts/tabnet.py")
+
+
+class TestCopiaVendorizada(unittest.TestCase):
+    def test_nao_divergiu_da_origem(self):
+        local = (PIPELINE / "tabnet.py").read_bytes()
+        try:
+            with urllib.request.urlopen(CANONICO, timeout=20) as r:
+                origem = r.read()
+        except (urllib.error.URLError, TimeoutError) as e:
+            self.skipTest(f"sem rede para conferir a origem: {e}")
+        self.assertEqual(
+            hashlib.sha256(local).hexdigest(),
+            hashlib.sha256(origem).hexdigest(),
+            "tabnet.py divergiu da cópia canônica; traga a correção de lá")
+
+
+class TestLeituraDoPainel(unittest.TestCase):
+    def test_le_faixas_de_tempo_e_ignora_total(self):
+        faixas, linhas = ler(AMOSTRAS / "tabela_municipal_oncologia.csv")
+        self.assertEqual(faixas, ["Até 30 dias", "31 - 60 dias", "Mais de 60",
+                                  "Sem informação de tratamento"])
+        self.assertEqual(len(linhas), 3)
+
+    def test_rotulo_nao_geografico_tambem_e_lido(self):
+        _, linhas = ler(AMOSTRAS / "tabela_rotulo_nao_geografico.csv")
+        self.assertEqual(linhas[0][0], "2023")
+
+    def test_separa_codigo_de_nome(self):
+        self.assertEqual(separar_codigo("110001 ALTA FLORESTA"), ("110001", "ALTA FLORESTA"))
+        self.assertEqual(separar_codigo("11001 Vale do Jamari"), ("11001", "Vale do Jamari"))
+        self.assertEqual(separar_codigo("MUNICIPIO IGNORADO - RO")[0], "")
+
+    def test_inteiro_aceita_separador_brasileiro_e_ausencia(self):
+        self.assertEqual(inteiro("2.445.631"), 2445631)
+        self.assertEqual(inteiro("-"), 0)
+
+
+class TestMetricas(unittest.TestCase):
+    """A conta que sustenta a página: proporção sobre tratados, nunca sobre o total."""
+
+    def test_proporcao_exclui_quem_nao_tem_tratamento(self):
+        m = metricas({"Até 30 dias": 12, "31 - 60 dias": 8,
+                      "Mais de 60": 20, "Sem informação de tratamento": 15})
+        self.assertEqual(m["tratados"], 40)
+        self.assertEqual(m["total"], 55)
+        self.assertEqual(m["pct_acima_60"], 50.0)
+
+    def test_mede_o_buraco_de_registro(self):
+        m = metricas({"Até 30 dias": 1, "Sem informação de tratamento": 3})
+        self.assertEqual(m["pct_sem_informacao"], 75.0)
+
+    def test_sem_tratado_nao_inventa_proporcao(self):
+        m = metricas({"Sem informação de tratamento": 7})
+        self.assertIsNone(m["pct_acima_60"])
+        self.assertEqual(m["pct_sem_informacao"], 100.0)
+
+    def test_faixa_ausente_conta_como_zero(self):
+        m = metricas({"Até 30 dias": 10})
+        self.assertEqual(m["mais_de_60"], 0)
+        self.assertEqual(m["pct_acima_60"], 0.0)
+
+
+class TestCampoDePeriodoDoPainel(unittest.TestCase):
+    def test_painel_oncologia_nomeia_o_periodo_por_diagnostico(self):
+        form = LeitorDeFormulario()
+        form.feed((AMOSTRAS / "formulario_tabnet.html").read_text(encoding="utf-8"))
+        form.close()
+        consulta = Consulta.__new__(Consulta)
+        consulta.motor = MOTORES["dhdat"]
+        consulta.definicao = "amostra"
+        consulta.form = form
+        self.assertEqual(consulta.campo_periodo, "PAno do diagnóstico")
+
+
+if __name__ == "__main__":
+    unittest.main()
