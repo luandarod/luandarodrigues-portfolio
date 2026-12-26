@@ -1,0 +1,84 @@
+"""Compara o resumo recém-construído com o da execução anterior.
+
+A conferência estrutural pega tabela vazia e contagem que não bate. O que ela
+não pega é deriva: um número que continua existindo e muda para um valor
+implausível. Uma fila que melhora vinte pontos de um mês para o outro não é
+boa notícia, é defeito de leitura.
+
+Uso, dentro do workflow, depois de construir e antes de publicar:
+    git show HEAD:caminho/resumo_fila.json > /tmp/anterior.json
+    python pipelines/fila-oncologia/conferir_regressao.py --anterior /tmp/anterior.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+# métrica -> quanto ela pode andar entre duas execuções
+TOLERANCIA_PP = 12.0        # pontos percentuais, para proporções
+QUEDA_MAXIMA = 0.05         # 5%, para contagens que só deviam crescer
+
+
+def comparar(antes: dict, agora: dict) -> list[str]:
+    problemas: list[str] = []
+
+    for campo in ("municipal_unidades", "regiao_saude_unidades",
+                  "municipal_registros", "municipal_com_volume"):
+        a, b = antes.get(campo), agora.get(campo)
+        if not isinstance(a, int) or not isinstance(b, int) or a == 0:
+            continue
+        if b < a * (1 - QUEDA_MAXIMA):
+            problemas.append(f"{campo} caiu de {a:,} para {b:,}")
+
+    serie_antes = {l["rotulo"]: l for l in antes.get("por_ano_tratamento", [])}
+    for linha in agora.get("por_ano_tratamento", []):
+        velho = serie_antes.get(linha["rotulo"])
+        if not velho:
+            continue
+        pa, pb = velho.get("pct_acima_60"), linha.get("pct_acima_60")
+        if pa is None or pb is None:
+            continue
+        if abs(pb - pa) > TOLERANCIA_PP:
+            problemas.append(
+                f"{linha['rotulo']}: proporção acima de 60 dias saltou de {pa}% para {pb}%")
+        if velho.get("tratados", 0) and linha.get("tratados", 0) < velho["tratados"] * (1 - QUEDA_MAXIMA):
+            problemas.append(
+                f"{linha['rotulo']}: casos tratados caíram de "
+                f"{velho['tratados']:,} para {linha['tratados']:,}")
+
+    sumidos = {l["rotulo"] for l in antes.get("por_estadiamento", [])} - \
+              {l["rotulo"] for l in agora.get("por_estadiamento", [])}
+    if sumidos:
+        problemas.append(f"estadiamentos que sumiram: {sorted(sumidos)}")
+
+    return problemas
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--anterior", required=True)
+    p.add_argument("--atual", default="public/dashboards/fila-oncologica/data/resumo_fila.json")
+    args = p.parse_args()
+
+    anterior = Path(args.anterior)
+    if not anterior.exists() or not anterior.stat().st_size:
+        print("sem execução anterior para comparar; seguindo")
+        return 0
+
+    problemas = comparar(json.loads(anterior.read_text(encoding="utf-8")),
+                         json.loads(Path(args.atual).read_text(encoding="utf-8")))
+    if problemas:
+        print("a saída mudou de um jeito implausível:", file=sys.stderr)
+        for p_ in problemas:
+            print(f"  - {p_}", file=sys.stderr)
+        print("\nSe a mudança for real, confira na fonte e ajuste a tolerância.",
+              file=sys.stderr)
+        return 1
+    print("variação dentro do esperado")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

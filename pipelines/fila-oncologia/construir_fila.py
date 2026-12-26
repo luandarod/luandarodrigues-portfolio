@@ -29,6 +29,9 @@ UF = {11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17: "TO", 21: 
       31: "MG", 32: "ES", 33: "RJ", 35: "SP", 41: "PR", 42: "SC", 43: "RS", 50: "MS",
       51: "MT", 52: "GO", 53: "DF"}
 ATE30, DE31A60, MAIS60, SEMINFO = "Até 30 dias", "31 - 60 dias", "Mais de 60", "Sem informação de tratamento"
+# Se o DATASUS renomear uma faixa, a conta não pode continuar devolvendo zero
+# em silêncio e desenhar uma melhora que não existe.
+FAIXAS_ESPERADAS = {ATE30, DE31A60, MAIS60, SEMINFO}
 MINIMO_CASOS = 30          # abaixo disso a proporção é ruído
 
 
@@ -57,6 +60,15 @@ def ler(caminho: Path) -> tuple[list[str], list[tuple[str, dict[str, int]]]]:
     leitor = list(csv.reader(linhas, delimiter=";"))
     cabecalho = [c.strip() for c in leitor[0]]
     faixas = [c for c in cabecalho[1:] if c and not c.lower().startswith("total")]
+    inesperadas = set(faixas) - FAIXAS_ESPERADAS
+    ausentes = FAIXAS_ESPERADAS - set(faixas)
+    if inesperadas or ausentes:
+        raise SystemExit(
+            f"{caminho.name}: as faixas de tempo mudaram. "
+            f"Novas: {sorted(inesperadas) or 'nenhuma'}. "
+            f"Sumiram: {sorted(ausentes) or 'nenhuma'}. "
+            "Atualize FAIXAS_ESPERADAS depois de conferir o que o DATASUS mudou.")
+
     saida = []
     for linha in leitor[1:]:
         if not linha or not linha[0].strip() or linha[0].strip().lower().startswith("total"):

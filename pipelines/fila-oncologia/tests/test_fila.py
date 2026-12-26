@@ -98,3 +98,51 @@ class TestCampoDePeriodoDoPainel(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGuardaDeFaixas(unittest.TestCase):
+    """Faixa renomeada tem que estourar, não virar zero."""
+
+    def test_faixa_renomeada_interrompe(self):
+        import tempfile
+        conteudo = (AMOSTRAS / "tabela_municipal_oncologia.csv").read_text(encoding="utf-8")
+        conteudo = conteudo.replace("Mais de 60", "Acima de 60 dias")
+        with tempfile.TemporaryDirectory() as d:
+            alvo = Path(d) / "renomeada.csv"
+            alvo.write_text(conteudo, encoding="utf-8")
+            with self.assertRaises(SystemExit) as ctx:
+                ler(alvo)
+        self.assertIn("faixas de tempo mudaram", str(ctx.exception))
+
+
+class TestConferirRegressao(unittest.TestCase):
+    def setUp(self):
+        from conferir_regressao import comparar
+        self.comparar = comparar
+        self.antes = {
+            "municipal_unidades": 5603,
+            "por_ano_tratamento": [{"rotulo": "2023", "pct_acima_60": 42.7, "tratados": 342563}],
+            "por_estadiamento": [{"rotulo": "1"}, {"rotulo": "2"}],
+        }
+
+    def test_aceita_variacao_normal(self):
+        agora = {
+            "municipal_unidades": 5605,
+            "por_ano_tratamento": [{"rotulo": "2023", "pct_acima_60": 43.9, "tratados": 345000}],
+            "por_estadiamento": [{"rotulo": "1"}, {"rotulo": "2"}],
+        }
+        self.assertEqual(self.comparar(self.antes, agora), [])
+
+    def test_pega_melhora_implausivel(self):
+        agora = dict(self.antes,
+                     por_ano_tratamento=[{"rotulo": "2023", "pct_acima_60": 8.0,
+                                          "tratados": 342563}])
+        self.assertTrue(any("saltou" in p for p in self.comparar(self.antes, agora)))
+
+    def test_pega_perda_de_municipios(self):
+        agora = dict(self.antes, municipal_unidades=4000)
+        self.assertTrue(any("municipal_unidades" in p for p in self.comparar(self.antes, agora)))
+
+    def test_pega_estadiamento_que_sumiu(self):
+        agora = dict(self.antes, por_estadiamento=[{"rotulo": "1"}])
+        self.assertTrue(any("sumiram" in p for p in self.comparar(self.antes, agora)))
