@@ -95,6 +95,48 @@ def metricas(v: dict[str, int]) -> dict:
     }
 
 
+def escopo_da_lei(diagnosticos: list[dict]) -> dict:
+    """Separa o que a Lei 12.732 cobre do que ela não cobre.
+
+    O painel devolve quatro grupos de diagnóstico, e só um deles é o da lei:
+    "Neoplasias Malignas (Lei no 12.732/12)". Os outros três, in situ,
+    comportamento incerto e C44+C73, estão fora da garantia de 60 dias e são
+    justamente onde muita gente não tem indicação de tratamento. Misturar os
+    quatro dilui o número para baixo e infla o buraco de registro, então o
+    recorte da lei sai separado.
+    """
+    dentro = [l for l in diagnosticos if "Lei" in l["rotulo"]]
+    if len(dentro) != 1:
+        raise SystemExit(
+            "por_diagnostico: esperava exatamente um grupo da Lei 12.732 e achei "
+            f"{len(dentro)}. Rótulos: {[l['rotulo'] for l in diagnosticos]}. "
+            "O DATASUS mudou a classificação; confira antes de publicar.")
+    lei = dentro[0]
+    fora = [l for l in diagnosticos if l is not lei]
+    tratados, acima, sem = lei["tratados"], lei["mais_de_60"], lei["sem_informacao"]
+    diagnosticados = tratados + sem
+    if not diagnosticados or not tratados:
+        return {}
+    sem_fora = sum(l["sem_informacao"] for l in fora)
+    return {
+        "rotulo": lei["rotulo"],
+        "tratados": tratados,
+        "sem_registro": sem,
+        "diagnosticados": diagnosticados,
+        "pct_acima_60_entre_tratados": round(100 * acima / tratados, 1),
+        "piso_sobre_diagnosticados": round(100 * acima / diagnosticados, 1),
+        "teto_sobre_diagnosticados": round(100 * (acima + sem) / diagnosticados, 1),
+        "fora_do_escopo": [
+            {"rotulo": l["rotulo"], "tratados": l["tratados"],
+             "pct_acima_60": l["pct_acima_60"], "sem_registro": l["sem_informacao"]}
+            for l in fora
+        ],
+        "sem_registro_fora_do_escopo": sem_fora,
+        "pct_do_buraco_fora_do_escopo": round(100 * sem_fora / (sem + sem_fora), 1)
+            if (sem + sem_fora) else None,
+    }
+
+
 def cobertura(serie: list[dict], sem_registro: int) -> dict:
     """O que o percentual publicado cobre, e entre que limites fica a verdade.
 
@@ -148,6 +190,8 @@ def construir(entrada: Path, saida: Path) -> dict:
 
     resumo["cobertura"] = cobertura(resumo.get("por_ano_tratamento", []),
                                     resumo.get("por_ano_tratamento_sem_registro", 0))
+    if "por_diagnostico" in resumo:
+        resumo["escopo_da_lei"] = escopo_da_lei(resumo["por_diagnostico"])
 
     # --- geografia, ano a ano ---
     for nivel, rotulo_col in (("municipal", "municipio"), ("regiao_saude", "regiao_saude")):

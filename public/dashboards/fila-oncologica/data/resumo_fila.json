@@ -506,6 +506,37 @@
     "piso_sobre_diagnosticados": 25.2,
     "teto_sobre_diagnosticados": 68.2
   },
+  "escopo_da_lei": {
+    "rotulo": "Neoplasias Malignas (Lei no 12.732/12)",
+    "tratados": 2908934,
+    "sem_registro": 1111817,
+    "diagnosticados": 4020751,
+    "pct_acima_60_entre_tratados": 47.2,
+    "piso_sobre_diagnosticados": 34.1,
+    "teto_sobre_diagnosticados": 61.8,
+    "fora_do_escopo": [
+      {
+        "rotulo": "Neoplasias in situ",
+        "tratados": 29663,
+        "pct_acima_60": 15.2,
+        "sem_registro": 311088
+      },
+      {
+        "rotulo": "Neoplasias de comportamento incerto ou desconhecido",
+        "tratados": 132031,
+        "pct_acima_60": 13.6,
+        "sem_registro": 653750
+      },
+      {
+        "rotulo": "C44+C73",
+        "tratados": 176176,
+        "pct_acima_60": 23.88,
+        "sem_registro": 368976
+      }
+    ],
+    "sem_registro_fora_do_escopo": 1333814,
+    "pct_do_buraco_fora_do_escopo": 54.5
+  },
   "municipal_registros": 76914,
   "municipal_unidades": 5603,
   "municipal_ano_referencia": "2023",

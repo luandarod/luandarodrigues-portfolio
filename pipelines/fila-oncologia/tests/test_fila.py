@@ -185,3 +185,41 @@ class TestSemRegistroForaDaSerie(unittest.TestCase):
         rotulos = [l["rotulo"] for l in resumo["por_ano_tratamento"]]
         self.assertTrue(all(r.isdigit() and len(r) == 4 for r in rotulos), rotulos)
         self.assertGreater(resumo["cobertura"]["sem_registro"], 0)
+
+
+class TestEscopoDaLei(unittest.TestCase):
+    """O recorte da Lei 12.732, que muda o número principal."""
+
+    def setUp(self):
+        from construir_fila import escopo_da_lei
+        self.fn = escopo_da_lei
+        self.grupos = [
+            {"rotulo": "Neoplasias Malignas (Lei no 12.732/12)", "tratados": 1000,
+             "mais_de_60": 500, "sem_informacao": 400, "pct_acima_60": 50.0},
+            {"rotulo": "Neoplasias in situ", "tratados": 100,
+             "mais_de_60": 10, "sem_informacao": 600, "pct_acima_60": 10.0},
+        ]
+
+    def test_separa_o_grupo_da_lei(self):
+        e = self.fn(self.grupos)
+        self.assertEqual(e["tratados"], 1000)
+        self.assertEqual(e["pct_acima_60_entre_tratados"], 50.0)
+        self.assertEqual(e["piso_sobre_diagnosticados"], 35.7)   # 500/1400
+        self.assertEqual(e["teto_sobre_diagnosticados"], 64.3)   # 900/1400
+        self.assertEqual(e["pct_do_buraco_fora_do_escopo"], 60.0)  # 600/1000
+
+    def test_limites_cercam_o_publicado(self):
+        e = self.fn(self.grupos)
+        self.assertLessEqual(e["piso_sobre_diagnosticados"], e["pct_acima_60_entre_tratados"])
+        self.assertGreaterEqual(e["teto_sobre_diagnosticados"], e["pct_acima_60_entre_tratados"])
+
+    def test_classificacao_mudada_interrompe(self):
+        """Se o DATASUS renomear o grupo da lei, nada pode ser publicado em silêncio."""
+        sem_lei = [dict(g, rotulo=g["rotulo"].replace("Lei no", "Norma")) for g in self.grupos]
+        with self.assertRaises(SystemExit) as ctx:
+            self.fn(sem_lei)
+        self.assertIn("Lei 12.732", str(ctx.exception))
+
+    def test_dois_grupos_da_lei_interrompe(self):
+        with self.assertRaises(SystemExit):
+            self.fn(self.grupos + [dict(self.grupos[0], rotulo="Outra Lei no 12.732")])

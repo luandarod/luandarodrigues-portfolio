@@ -57,6 +57,17 @@ def comparar(antes: dict, agora: dict) -> list[str]:
         if a is not None and b is not None and abs(b - a) > TOLERANCIA_PP:
             problemas.append(f"cobertura.{campo} saltou de {a}% para {b}%")
 
+    ea, eb = antes.get("escopo_da_lei") or {}, agora.get("escopo_da_lei") or {}
+    if ea and not eb:
+        problemas.append("o recorte da Lei 12.732 desapareceu")
+    for campo in ("pct_acima_60_entre_tratados", "piso_sobre_diagnosticados",
+                  "teto_sobre_diagnosticados", "pct_do_buraco_fora_do_escopo"):
+        a, b = ea.get(campo), eb.get(campo)
+        if a is not None and b is not None and abs(b - a) > TOLERANCIA_PP:
+            problemas.append(f"escopo_da_lei.{campo} saltou de {a}% para {b}%")
+    if ea.get("rotulo") and eb.get("rotulo") and ea["rotulo"] != eb["rotulo"]:
+        problemas.append(f"o grupo da lei mudou de nome: {ea['rotulo']!r} -> {eb['rotulo']!r}")
+
     pa, pb = antes.get("municipal_pct_casos_cobertos"), agora.get("municipal_pct_casos_cobertos")
     if pa is not None and pb is not None and abs(pb - pa) > TOLERANCIA_PP:
         problemas.append(f"casos cobertos pelo piso de volume saltaram de {pa}% para {pb}%")
