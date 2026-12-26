@@ -26,6 +26,20 @@ def main() -> int:
     anos = painel.anos_disponiveis()
     print(f"  cobre {anos[-1]} a {anos[0]} ({len(anos)} anos)", flush=True)
 
+    # Os campos de seleção são o que permite restringir a consulta sem baixar
+    # tudo e filtrar depois. Preciso do nome exato de cada um e do texto exato
+    # de cada opção, porque é assim que o TabNet os identifica.
+    print("\ncampos de seleção disponíveis:", flush=True)
+    for campo, opcoes in sorted(painel.form.selects.items()):
+        if not campo.startswith("S") or campo.startswith("Sel") or campo == painel.campo_periodo:
+            continue
+        rotulo = campo[1:].replace("_", " ")
+        print(f"\n  [{campo}] {rotulo}  ({len(opcoes)} opções)", flush=True)
+        for _, texto in opcoes[:14]:
+            print(f"      {texto.strip()!r}", flush=True)
+        if len(opcoes) > 14:
+            print(f"      ... e mais {len(opcoes) - 14}", flush=True)
+
     # Uma consulta só responde tudo: anos nas linhas, faixas de tempo nas colunas.
     csv_cru = painel.rodar("Ano do tratamento", "Tempo Tratamento", "Casos",
                            ano_inicial=2013)
