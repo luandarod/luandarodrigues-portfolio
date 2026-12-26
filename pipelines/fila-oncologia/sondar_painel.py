@@ -34,11 +34,14 @@ def main() -> int:
         if not campo.startswith("S") or campo.startswith("Sel") or campo == painel.campo_periodo:
             continue
         rotulo = campo[1:].replace("_", " ")
+        # Município tem 5.599 opções e estoura o log do Actions, que trunca o
+        # passo inteiro e esconde justamente os campos pequenos que interessam.
+        if len(opcoes) > 40:
+            print(f"\n  [{campo}] {rotulo}  ({len(opcoes)} opções, lista omitida)", flush=True)
+            continue
         print(f"\n  [{campo}] {rotulo}  ({len(opcoes)} opções)", flush=True)
-        for _, texto in opcoes[:14]:
+        for _, texto in opcoes:
             print(f"      {texto.strip()!r}", flush=True)
-        if len(opcoes) > 14:
-            print(f"      ... e mais {len(opcoes) - 14}", flush=True)
 
     # Uma consulta só responde tudo: anos nas linhas, faixas de tempo nas colunas.
     csv_cru = painel.rodar("Ano do tratamento", "Tempo Tratamento", "Casos",
