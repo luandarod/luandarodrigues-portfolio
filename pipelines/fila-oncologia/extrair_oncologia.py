@@ -5,8 +5,10 @@ tratamento. Esta é a única fila do SUS medida nacionalmente, caso a caso, e
 publicada com granularidade municipal. O painel classifica cada caso em até 30
 dias, 31 a 60 dias, mais de 60, ou sem informação de tratamento.
 
-As consultas são feitas por ano de diagnóstico, que é quando o relógio da lei
-começa a correr, e não por ano de tratamento.
+Os recortes nacionais são por ano do tratamento, que é quando o caso sai da
+fila; os geográficos são por ano do diagnóstico, que é quando o relógio da lei
+começa a correr. A base não aceita filtro por diagnóstico nem por modalidade,
+só por ano e por geografia, então todo cruzamento é de duas dimensões.
 
 Uso:
     python pipelines/fila-oncologia/extrair_oncologia.py [--ano-inicial 2013]
@@ -32,7 +34,19 @@ CORTES_NACIONAIS = {
     "por_diagnostico": "Diagnóstico",
     "por_modalidade": "Modalidade Terapêutica",
     "por_faixa_etaria": "Faixa etária",
+    # "Passou do prazo" junta quem esperou 61 dias com quem esperou um ano. A
+    # versão detalhada abre a cauda e diz quanto de fato se espera.
+    "por_tempo_detalhado": "Ano do tratamento",
+    # A série e a tabela geográfica usavam anos de significados diferentes.
+    # Esta consulta dá a série no mesmo ano da geografia, e torna as duas
+    # comparáveis sem precisar explicar a diferença.
+    "por_ano_diagnostico": "Ano do diagnóstico",
+    # Onde a demora é produzida, que é a pergunta que residência não responde.
+    "por_estabelecimento": "Estabelecimento de tratamento",
 }
+
+# Recortes que trocam a coluna padrão.
+COLUNA_DE = {"por_tempo_detalhado": "Tempo Tratamento (detalhado)"}
 
 # Recortes geográficos: uma consulta por ano, porque a tabela fica grande.
 CORTES_GEOGRAFICOS = {
@@ -72,7 +86,8 @@ def main() -> int:
 
     print("\nrecortes nacionais", flush=True)
     for nome, linha in CORTES_NACIONAIS.items():
-        salvar(destino, nome, painel.rodar(linha, TEMPO, "Casos", args.ano_inicial))
+        coluna = COLUNA_DE.get(nome, TEMPO)
+        salvar(destino, nome, painel.rodar(linha, coluna, "Casos", args.ano_inicial))
         time.sleep(PAUSA)
 
     for nome, linha in CORTES_GEOGRAFICOS.items():
