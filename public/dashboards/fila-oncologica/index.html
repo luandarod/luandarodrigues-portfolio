@@ -41,8 +41,8 @@
 
 <section id="serie">
   <div class="glass panel">
-    <h2>A melhora de 2018 não existiu</h2>
-    <p class="lead">Lendo só a linha publicada, a fila melhora muito em 2018 e se estabiliza. Mas 2018 é também o ano em que o registro de tratamento desaba: antes dele o painel sabia o desfecho de 94% dos diagnosticados, depois passa a não saber o de metade. A faixa clara é o que se pode afirmar sobre quem foi diagnosticado em cada ano, dado o que não se sabe, e a largura dela é exatamente a parcela de casos sem desfecho registrado. A queda da linha acontece exatamente quando a faixa se abre, e não há como separar uma coisa da outra.</p>
+    <h2>Antes e depois de 2018 não se comparam</h2>
+    <p class="lead">A linha publicada cai em 2018 e fica mais baixa desde então. A tentação é ler isso como o sistema ficando mais rápido, e a leitura não se sustenta, porque o que mudou em 2018 foi quem entra na conta. A Portaria SAS 643, de maio de 2018, tornou obrigatório registrar o cartão do SUS e a CID-10 no exame anatomopatológico, e só a partir daí o painel passou a enxergar o diagnóstico de câncer sem depender de um registro de tratamento; em 2019 ele incorporou o SISCAN retroativo para mama e colo do útero. Antes disso o painel via sobretudo quem foi diagnosticado <em>e</em> tratado. Então a série antiga não é a de boa qualidade: é a que não conseguia ver quem nunca chegou ao tratamento. A faixa clara mede exatamente essa gente, e ela aparece em 2018 porque passou a ser visível, não porque passou a existir.</p>
     <div id="chart-intervalo"></div>
     <p class="note" id="nota-intervalo"></p>
   </div>
@@ -89,7 +89,7 @@
 <section id="servicos">
   <div class="glass panel">
     <h2>A demora tem endereço</h2>
-    <p class="lead">Município de residência diz onde o paciente mora, não onde ele espera. O painel também registra o estabelecimento que tratou, e aí a pergunta muda: entre serviços que fazem o mesmo trabalho, sob a mesma lei, quanto varia o tempo? Só entram serviços com volume para a proporção significar algo.</p>
+    <p class="lead">Município de residência diz onde o paciente mora, não onde ele espera. O painel registra também o estabelecimento que tratou, e aí a pergunta muda: sob a mesma lei, quanto varia o tempo entre serviços? A dispersão abaixo é o achado. Os nomes vêm depois dela e com uma ressalva que vale para cada linha: a taxa é bruta, sem ajuste por tipo de tratamento, e quem concentra radioterapia de uma região inteira aparece pior do que quem opera e resolve no mesmo dia. Esta tabela não ordena competência.</p>
     <div class="figs" id="figs-servicos" style="margin-bottom:20px"></div>
     <div class="scroll"><table id="tbl-servicos"></table></div>
     <p class="note" id="nota-servicos"></p>
@@ -119,16 +119,19 @@
     <div class="two">
       <div>
         <p style="margin-top:0"><strong>O relógio começa tarde.</strong> A Lei 12.732/2012 conta 60 dias a partir do dia em que o diagnóstico é firmado em laudo patológico, e considera iniciado o tratamento com cirurgia, radioterapia ou quimioterapia. Então o que esta página mede é a última etapa do percurso. A espera anterior, do primeiro sintoma à consulta, da consulta à biópsia e da biópsia ao laudo, costuma ser a mais longa e não tem medida nacional caso a caso. Um município pode aparecer bem aqui e demorar meses para chegar ao diagnóstico.</p>
-        <p><strong>O denominador exclui quem não foi tratado.</strong> <span id="m-cob"></span> Esse grupo não é homogêneo: inclui quem não tem indicação de tratamento, prevista na Portaria 876/2013, quem tratou na rede privada, quem morreu antes e quem simplesmente não teve o registro fechado. Como não dá para separá-los, o honesto é dar os extremos em vez de um número só. <span id="m-limites"></span> O valor publicado responde a uma pergunta mais estreita: entre quem chegou a ser tratado, quantos começaram fora do prazo.</p>
+        <p><strong>O denominador exclui quem não foi tratado.</strong> <span id="m-cob"></span> Esse grupo não é homogêneo: inclui quem não tem indicação de tratamento, prevista na Portaria 876/2013, quem tratou na rede privada, quem morreu antes e quem simplesmente não teve o registro fechado. Como não dá para separá-los, o honesto é dar os extremos em vez de um número só. <span id="m-limites"></span> Esses extremos são aritméticos, não plausíveis: o teto supõe que ninguém sem registro começou no prazo, o que inclui quem nunca teve indicação de tratar e quem tratou fora do SUS, então ele é um limite superior frouxo. O valor publicado responde a uma pergunta mais estreita e mais segura: entre quem chegou a ser tratado, quantos começaram fora do prazo.</p>
         <p><strong>Volume mínimo, e o que ele custa.</strong> Município com poucos casos produz proporção instável: dois pacientes mudam dez pontos. A fila só inclui unidades com pelo menos 30 casos tratados no ano de referência. <span id="m-piso"></span> O número de casos aparece sempre ao lado da proporção, para você julgar cada linha.</p>
       </div>
       <div>
-        <p style="margin-top:0"><strong>A cobertura quebra em 2018.</strong> <span id="m-quebra"></span></p>
+        <p style="margin-top:0"><strong>Só quem tem CNS consolidado.</strong> O painel cobre exclusivamente usuários com cartão nacional de saúde master, porque é esse identificador que permite ligar o exame diagnóstico ao tratamento em sistemas diferentes. Quem não tem cadastro consolidado não aparece, e não há razão para supor que essa ausência seja aleatória entre regiões e perfis de paciente.</p>
+        <p><strong>O que muda em 2018.</strong> <span id="m-quebra"></span></p>
         <p><strong>São dois anos diferentes.</strong> Vale saber antes de comparar as duas seções. A série nacional é por <em>ano do tratamento</em>: cada caso entra no ano em que começou a tratar. A tabela geográfica é por <em>ano do diagnóstico</em>: cada caso entra no ano em que o laudo saiu, mesmo que o tratamento tenha vindo depois. Por isso o mesmo ano não bate entre as duas, e a proporção sem registro só aparece na segunda, já que quem nunca tratou não tem ano de tratamento.</p>
         <p><strong>Residência, não atendimento.</strong> O recorte é o município onde o paciente mora. A demora, porém, é produzida onde o tratamento acontece. Cidade pequena sem serviço de oncologia costuma exibir o desempenho do centro que a atende, não o seu próprio. A camada de região de saúde existe para isso: ela agrupa município e referência na mesma linha.</p>
         <p><strong>Quatro diagnósticos, uma lei.</strong> <span id="m-escopo"></span></p>
+        <p><strong>Estádio e modalidade podem ser o mesmo achado.</strong> O painel cruza duas variáveis por consulta, então não dá para ver tempo por estádio dentro de cada modalidade. Como estádio inicial de mama e de próstata vai muito para radioterapia, parte da espera maior nos estádios I e II pode ser a espera da radioterapia aparecendo outra vez. As duas seções podem estar medindo uma coisa só, e esta página não consegue separá-las.</p>
         <p><strong>Estadiamento parcial.</strong> <span id="m-estadio"></span> O resto vem como "não se aplica" ou "ignorado" e fica fora do gráfico por não ser estádio. Ler aquela seção como se cobrisse todos os casos superestima o que se sabe.</p>
         <p><strong>Anos recentes sobem.</strong> O registro chega com atraso, então os anos mais novos ainda crescem e não estão fechados. O ano de referência da fila geográfica é escolhido por volume, não por ser o mais recente.</p>
+        <p><strong>Não bate com a literatura publicada, e isso está em aberto.</strong> Estudos que usam a mesma base relatam, por exemplo, proporção acima de 60 dias indo de 59% em 2013 a 45% em 2018, enquanto aqui 2013 dá 50,2% por ano de diagnóstico. As diferenças prováveis são o recorte de diagnóstico, o ano de referência usado e a data da extração, já que o painel recebe registro retroativo e muda com o tempo. Não reconciliei caso a caso, então trate os números desta página como uma extração datada, não como a verdade da base.</p>
         <p><strong>Refazer a conta.</strong> Fonte: TabNet/DATASUS, Painel-Oncologia, base <code>PAINEL_ONCOLOGIABR</code>, linha "Tempo Tratamento". Extração, regras e exportação rodam sozinhas uma vez por mês, com teste antes e comparação com a execução anterior depois. O código está em <a href="https://github.com/luandarod/luandarodrigues-portfolio/tree/main/pipelines/fila-oncologia">pipelines/fila-oncologia</a>.</p>
       </div>
     </div>
@@ -193,7 +196,7 @@ function barras(alvo, itens, cor) {
     const iq = dados.findIndex(d => d.ano === "2018");
     const quebra = iq < 0 ? "" :
       `<line x1="${x(iq)}" y1="${pad.t}" x2="${x(iq)}" y2="${H - pad.b}" stroke="#2b2824" stroke-width="1" stroke-dasharray="4 4" opacity=".5"/>
-       <text x="${x(iq) + 6}" y="${pad.t + 12}" font-size="10.5" fill="#2b2824" font-family="Inter,sans-serif">registro quebra aqui</text>`;
+       <text x="${x(iq) + 6}" y="${pad.t + 12}" font-size="10.5" fill="#2b2824" font-family="Inter,sans-serif">muda quem entra na conta</text>`;
     const pontos = dados.map((d, i) =>
       `<circle cx="${x(i)}" cy="${y(d.publicado)}" r="3.5" fill="#9c3b28"/>
        <text x="${x(i)}" y="${H - 12}" font-size="10.5" text-anchor="middle" fill="#6d6860" font-family="IBM Plex Mono,monospace">${d.ano.slice(2)}</text>`).join("");
@@ -206,9 +209,9 @@ function barras(alvo, itens, cor) {
     const med = v => { const o = v.slice().sort((p, q) => p - q); return o[Math.floor(o.length / 2)]; };
     document.getElementById("nota-intervalo").textContent =
       `Linha: proporção entre os tratados, que é o número publicável. Faixa: do piso, se todo mundo sem registro tiver tratado no prazo, ao teto, se nenhum tiver. ` +
-      `A largura da faixa é a parcela sem desfecho: ${pct(a.pct_sem_registro)} em ${a.ano}, ${pct(z.pct_sem_registro)} em ${z.ano}. ` +
-      `A mediana da linha cai de ${pct(med(antes.map(d => d.publicado)))} até 2017 para ${pct(med(depois.map(d => d.publicado)))} de 2019 em diante, no mesmo movimento em que a cobertura some. ` +
-      `Os últimos anos ainda recebem registro, então o teto deles é alto também por isso.`;
+      `A largura da faixa é a parcela de diagnosticados sem tratamento registrado: ${pct(a.pct_sem_registro)} em ${a.ano}, ${pct(z.pct_sem_registro)} em ${z.ano}. ` +
+      `A mediana da linha é ${pct(med(antes.map(d => d.publicado)))} até 2017 e ${pct(med(depois.map(d => d.publicado)))} de 2019 em diante, mas as duas medianas descrevem populações diferentes e a diferença entre elas não mede velocidade de atendimento. ` +
+      `Nos anos mais recentes o teto também sobe porque o registro ainda está chegando: quem foi diagnosticado há pouco pode estar em tratamento sem constar.`;
   })();
 
   // --- cauda da espera ---
@@ -353,13 +356,16 @@ function barras(alvo, itens, cor) {
       {rotulo: "CNES", get: r => r.codigo},
       {rotulo: "Tratados", num: true, get: r => fmt(r.tratados)},
       {rotulo: "Acima de 60 dias", num: true, get: r => pct(r.pct_acima_60)},
+      {rotulo: "Taxa bruta, sem ajuste por tipo de tratamento", get: r =>
+        r.pct_acima_60 >= sv.mediana ? "perfil a verificar: modalidade e referência regional"
+                                     : "perfil a verificar: predomínio cirúrgico"},
     ], [...sv.piores, ...sv.melhores]);
     document.getElementById("nota-servicos").textContent =
       `Os ${sv.piores.length} serviços mais lentos e os ${sv.melhores.length} mais rápidos, entre os ${fmt(sv.unidades)} ` +
       `com ao menos ${fmt(sv.minimo_casos)} casos tratados desde 2013, que cobrem ${fmt(sv.casos)} casos. ` +
       `A distância entre os extremos é de duas ordens de grandeza, dentro do mesmo sistema e da mesma lei. ` +
-      `Serviço lento não é necessariamente serviço ruim: quem concentra radioterapia herda a fila de uma região inteira, ` +
-      `e quem trata sobretudo por cirurgia resolve rápido por natureza do tratamento.`;
+      `Nenhuma linha desta tabela foi ajustada por composição de casos, e a composição é o que mais explica a diferença: ` +
+      `o painel não devolve modalidade por estabelecimento numa consulta só, então o ajuste não é possível com esta fonte.`;
   })();
 
   // --- números da caixa de método, para não haver número escrito à mão ---
@@ -370,7 +376,7 @@ function barras(alvo, itens, cor) {
     "m-cob": `Dos ${fmt(cob.diagnosticados)} casos diagnosticados desde 2013, ${pct(cob.pct_sem_registro)} nunca aparecem com tratamento registrado, e toda proporção desta página é calculada sem eles.`,
     "m-limites": `Se nenhuma dessas pessoas tiver começado no prazo, a parcela dos diagnosticados que passou dos 60 dias chega a ${pct(cob.teto_sobre_diagnosticados)}; se todas tiverem começado no prazo, fica em ${pct(cob.piso_sobre_diagnosticados)}. A verdade está nesse intervalo, e o painel publica ${pct(cob.pct_acima_60_entre_tratados)}.`,
     "m-piso": `Em ${resumo.municipal_ano_referencia} isso mantém ${fmt(resumo.municipal_com_volume)} municípios, com ${pct(resumo.municipal_pct_casos_cobertos)} dos casos tratados, e deixa ${fmt(resumo.municipal_fora_do_piso)} municípios de fora, com os ${pct(100 - resumo.municipal_pct_casos_cobertos)} restantes. A camada de região de saúde não perde ninguém: todas as ${fmt(resumo.regiao_saude_com_volume)} regiões passam no piso.`,
-    "m-quebra": `Até 2017 o painel sabia o desfecho de cerca de 94% dos diagnosticados; de 2019 em diante não sabe o de aproximadamente metade. A proporção publicada cai no mesmo ano em que essa cobertura desaba, e não há como separar quanto foi atendimento mais rápido e quanto foi registro mais incompleto. Comparar um ano anterior a 2018 com um posterior é comparar duas bases diferentes.`,
+    "m-quebra": `A Portaria SAS 643/2018 tornou obrigatório o registro do CNS e da CID-10 no exame anatomopatológico a partir de maio daquele ano, e o painel passou a captar o diagnóstico sem depender de um registro de tratamento; em 2019 incorporou o SISCAN retroativo para mama e colo do útero. A população do denominador muda aí. Até 2017 o painel enxergava sobretudo quem foi diagnosticado e tratado, o que torna a série antiga a mais selecionada, não a mais confiável. Comparar um ano anterior a 2018 com um posterior é comparar duas bases diferentes, e a queda da proporção nesse ponto não mede velocidade de atendimento.`,
     "m-escopo": `O número geral desta página soma os quatro grupos de diagnóstico do painel, e só um está sob a garantia de 60 dias. Restrito a ele, a proporção entre tratados sobe de ${pct(cob.pct_acima_60_entre_tratados)} para ${pct(esc.pct_acima_60_entre_tratados)}, e o intervalo sobre os diagnosticados fecha de ${pct(cob.piso_sobre_diagnosticados)}–${pct(cob.teto_sobre_diagnosticados)} para ${pct(esc.piso_sobre_diagnosticados)}–${pct(esc.teto_sobre_diagnosticados)}. A série por ano e a tabela geográfica ainda somam os quatro: separá-las exige um cruzamento que o painel do DATASUS não devolve numa consulta só.`,
     "m-estadio": `O gráfico por estádio cobre ${pct(100 * estConhecido / estTotal)} dos casos tratados.`,
   };
