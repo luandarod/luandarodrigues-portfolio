@@ -54,12 +54,20 @@ def inteiro(cru: str) -> int:
         return 0
 
 
-def ler(caminho: Path) -> tuple[list[str], list[tuple[str, dict[str, int]]]]:
-    """Devolve as colunas de faixa e as linhas, cada uma com seu rótulo."""
+def ler(caminho: Path, faixas_esperadas: set[str] | None = FAIXAS_ESPERADAS
+        ) -> tuple[list[str], list[tuple[str, dict[str, int]]]]:
+    """Devolve as colunas de faixa e as linhas, cada uma com seu rótulo.
+
+    Com faixas_esperadas None, aceita qualquer conjunto de colunas: é o caso do
+    tempo detalhado, que tem faixas próprias e mais finas.
+    """
     linhas = caminho.read_text(encoding="utf-8").splitlines()
     leitor = list(csv.reader(linhas, delimiter=";"))
     cabecalho = [c.strip() for c in leitor[0]]
     faixas = [c for c in cabecalho[1:] if c and not c.lower().startswith("total")]
+    if faixas_esperadas is None:
+        return _linhas(leitor, faixas)
+    FAIXAS_ESPERADAS = faixas_esperadas  # noqa: F841 — mantém a mensagem abaixo
     inesperadas = set(faixas) - FAIXAS_ESPERADAS
     ausentes = FAIXAS_ESPERADAS - set(faixas)
     if inesperadas or ausentes:
@@ -69,6 +77,10 @@ def ler(caminho: Path) -> tuple[list[str], list[tuple[str, dict[str, int]]]]:
             f"Sumiram: {sorted(ausentes) or 'nenhuma'}. "
             "Atualize FAIXAS_ESPERADAS depois de conferir o que o DATASUS mudou.")
 
+    return _linhas(leitor, faixas)
+
+
+def _linhas(leitor, faixas):
     saida = []
     for linha in leitor[1:]:
         if not linha or not linha[0].strip() or linha[0].strip().lower().startswith("total"):
@@ -93,6 +105,104 @@ def metricas(v: dict[str, int]) -> dict:
         "pct_acima_60": round(100 * v.get(MAIS60, 0) / tratados, 2) if tratados else None,
         "pct_sem_informacao": round(100 * sem_info / total, 2) if total else None,
     }
+
+
+# Faixas do tempo detalhado que estão além do prazo da lei, em ordem.
+ALEM_DO_PRAZO = ("61 a 90 dias", "91 a 120 dias", "121 dias a 300 dias",
+                 "301 dias a 365 dias", "366 a 730 dias", "mais de dois anos")
+MINIMO_SERVICO = 500   # abaixo disso a proporção de um serviço oscila demais
+
+
+def cauda(faixas: list[str], linhas: list[tuple[str, dict[str, int]]]) -> dict:
+    """Quanto esperam os que passaram do prazo.
+
+    "Acima de 60 dias" junta quem esperou 61 dias com quem esperou dois anos, e
+    essas duas coisas não são o mesmo problema. O tempo detalhado abre isso.
+    """
+    total: dict[str, int] = {}
+    for _, valores in linhas:
+        for faixa, n in valores.items():
+            total[faixa] = total.get(faixa, 0) + n
+
+    ausentes = [f for f in ALEM_DO_PRAZO if f not in total]
+    if ausentes:
+        raise SystemExit(
+            f"por_tempo_detalhado: faltam as faixas {ausentes}. "
+            f"Tem: {sorted(total)}. O DATASUS mudou a classificação do tempo.")
+
+    tratados = sum(n for f, n in total.items() if not f.lower().startswith("sem informa"))
+    atrasados = sum(total[f] for f in ALEM_DO_PRAZO)
+    if not atrasados:
+        return {}
+    antes = sum(n for f, n in total.items() if f.strip().startswith("-"))
+    acumulado, degraus = 0, []
+    for faixa in ALEM_DO_PRAZO:
+        acumulado += total[faixa]
+        degraus.append({"rotulo": faixa, "casos": total[faixa],
+                        "pct_dos_atrasados": round(100 * total[faixa] / atrasados, 1),
+                        "acumulado": round(100 * acumulado / atrasados, 1)})
+    alem = lambda desde: sum(total[f] for f in ALEM_DO_PRAZO[desde:])
+    return {
+        "tratados": tratados,
+        "atrasados": atrasados,
+        "faixas": degraus,
+        "acima_de_120_dias": alem(2),
+        "pct_dos_atrasados_acima_de_120": round(100 * alem(2) / atrasados, 1),
+        "acima_de_um_ano": alem(4),
+        "pct_dos_atrasados_acima_de_um_ano": round(100 * alem(4) / atrasados, 1),
+        "antes_do_laudo": antes,
+        "pct_antes_do_laudo": round(100 * antes / tratados, 1) if tratados else None,
+    }
+
+
+def servicos(linhas: list[tuple[str, dict[str, int]]]) -> dict:
+    """Onde a demora é produzida: o serviço que trata, não a cidade onde se mora."""
+    reg = []
+    for rotulo, v in linhas:
+        m = metricas(v)
+        if m["tratados"] < MINIMO_SERVICO:
+            continue
+        codigo, _, nome = rotulo.partition("-")
+        reg.append({"codigo": codigo.strip(), "servico": nome.strip() or rotulo,
+                    "tratados": m["tratados"], "pct_acima_60": m["pct_acima_60"]})
+    if not reg:
+        return {}
+    reg.sort(key=lambda r: -(r["pct_acima_60"] or 0))
+    pcts = sorted(r["pct_acima_60"] for r in reg)
+    quantil = lambda q: round(pcts[min(len(pcts) - 1, int(q * len(pcts)))], 1)
+    return {
+        "minimo_casos": MINIMO_SERVICO,
+        "unidades": len(reg),
+        "casos": sum(r["tratados"] for r in reg),
+        "mediana": round(st.median(pcts), 1),
+        "p10": quantil(0.10),
+        "p90": quantil(0.90),
+        "piores": reg[:12],
+        "melhores": reg[-12:][::-1],
+    }
+
+
+def intervalo_por_ano(serie: list[dict]) -> list[dict]:
+    """Por ano de diagnóstico, o piso e o teto do que se pode afirmar.
+
+    A largura do intervalo é a própria medida de quanto o registro cobre. Ela
+    é estreita até 2017 e explode em 2018, que é justamente o ano em que a
+    proporção publicada "melhora". Ver as duas coisas juntas é o ponto.
+    """
+    saida = []
+    for linha in serie:
+        d = linha["total"]
+        if not d or not linha["tratados"]:
+            continue
+        saida.append({
+            "ano": linha["rotulo"],
+            "publicado": linha["pct_acima_60"],
+            "piso": round(100 * linha["mais_de_60"] / d, 1),
+            "teto": round(100 * (linha["mais_de_60"] + linha["sem_informacao"]) / d, 1),
+            "diagnosticados": d,
+            "pct_sem_registro": round(100 * linha["sem_informacao"] / d, 1),
+        })
+    return saida
 
 
 def escopo_da_lei(diagnosticos: list[dict]) -> dict:
@@ -172,8 +282,8 @@ def construir(entrada: Path, saida: Path) -> dict:
     resumo: dict = {"fonte": FONTE, "extraido_em": date.today().isoformat()}
 
     # --- séries nacionais por recorte ---
-    for nome in ("por_ano_tratamento", "por_estadiamento", "por_diagnostico",
-                 "por_modalidade", "por_faixa_etaria"):
+    for nome in ("por_ano_tratamento", "por_ano_diagnostico", "por_estadiamento",
+                 "por_diagnostico", "por_modalidade", "por_faixa_etaria"):
         arquivo = entrada / f"{nome}.csv"
         if not arquivo.exists():
             continue
@@ -192,6 +302,16 @@ def construir(entrada: Path, saida: Path) -> dict:
                                     resumo.get("por_ano_tratamento_sem_registro", 0))
     if "por_diagnostico" in resumo:
         resumo["escopo_da_lei"] = escopo_da_lei(resumo["por_diagnostico"])
+    if "por_ano_diagnostico" in resumo:
+        resumo["intervalo_por_ano"] = intervalo_por_ano(resumo["por_ano_diagnostico"])
+
+    detalhado = entrada / "por_tempo_detalhado.csv"
+    if detalhado.exists():
+        resumo["cauda"] = cauda(*ler(detalhado, faixas_esperadas=None))
+
+    estab = entrada / "por_estabelecimento.csv"
+    if estab.exists():
+        resumo["servicos"] = servicos(ler(estab)[1])
 
     # --- geografia, ano a ano ---
     for nivel, rotulo_col in (("municipal", "municipio"), ("regiao_saude", "regiao_saude")):

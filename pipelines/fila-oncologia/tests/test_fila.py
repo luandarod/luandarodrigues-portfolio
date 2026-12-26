@@ -223,3 +223,62 @@ class TestEscopoDaLei(unittest.TestCase):
     def test_dois_grupos_da_lei_interrompe(self):
         with self.assertRaises(SystemExit):
             self.fn(self.grupos + [dict(self.grupos[0], rotulo="Outra Lei no 12.732")])
+
+
+class TestCauda(unittest.TestCase):
+    """A cauda da espera, que é o achado de que atraso não é quase-prazo."""
+
+    def setUp(self):
+        from construir_fila import cauda, ALEM_DO_PRAZO
+        self.fn, self.faixas = cauda, ALEM_DO_PRAZO
+        self.linhas = [("2024", {**{f: 100 for f in ALEM_DO_PRAZO},
+                                 "1 a 10 dias": 400, "-30 dias a -1 dia": 50,
+                                 "Sem informação de tratamento": 999})]
+
+    def test_percentuais_sobre_os_atrasados(self):
+        c = self.fn(list(self.faixas), self.linhas)
+        self.assertEqual(c["atrasados"], 600)
+        self.assertEqual(c["pct_dos_atrasados_acima_de_120"], round(100 * 400 / 600, 1))
+        self.assertEqual(c["pct_dos_atrasados_acima_de_um_ano"], round(100 * 200 / 600, 1))
+        self.assertEqual(c["faixas"][-1]["acumulado"], 100.0)
+
+    def test_sem_informacao_fora_dos_tratados(self):
+        c = self.fn(list(self.faixas), self.linhas)
+        self.assertEqual(c["tratados"], 600 + 400 + 50)
+
+    def test_antes_do_laudo_e_contado(self):
+        c = self.fn(list(self.faixas), self.linhas)
+        self.assertEqual(c["antes_do_laudo"], 50)
+
+    def test_faixa_renomeada_interrompe(self):
+        ruim = [("2024", {f: 100 for f in list(self.faixas)[:-1]})]
+        with self.assertRaises(SystemExit):
+            self.fn(list(self.faixas), ruim)
+
+
+class TestIntervaloPorAno(unittest.TestCase):
+    def test_piso_e_teto_cercam_o_publicado(self):
+        from construir_fila import intervalo_por_ano
+        serie = [{"rotulo": "2019", "pct_acima_60": 40.0, "mais_de_60": 400,
+                  "sem_informacao": 1000, "tratados": 1000, "total": 2000}]
+        linha = intervalo_por_ano(serie)[0]
+        self.assertEqual(linha["piso"], 20.0)
+        self.assertEqual(linha["teto"], 70.0)
+        self.assertEqual(linha["pct_sem_registro"], 50.0)
+        # a largura da faixa é a propria parcela sem registro
+        self.assertAlmostEqual(linha["teto"] - linha["piso"], linha["pct_sem_registro"], places=1)
+
+
+class TestServicos(unittest.TestCase):
+    def test_piso_de_volume_e_ordenacao(self):
+        from construir_fila import servicos, MINIMO_SERVICO, ATE30, DE31A60, MAIS60, SEMINFO
+        linhas = [
+            ("111-LENTO", {ATE30: 100, DE31A60: 100, MAIS60: 800, SEMINFO: 0}),
+            ("222-RAPIDO", {ATE30: 900, DE31A60: 50, MAIS60: 50, SEMINFO: 0}),
+            ("333-PEQUENO", {ATE30: 1, DE31A60: 1, MAIS60: 1, SEMINFO: 0}),
+        ]
+        sv = servicos(linhas)
+        self.assertEqual(sv["unidades"], 2)
+        self.assertEqual(sv["minimo_casos"], MINIMO_SERVICO)
+        self.assertEqual(sv["piores"][0]["servico"], "LENTO")
+        self.assertEqual(sv["piores"][0]["codigo"], "111")

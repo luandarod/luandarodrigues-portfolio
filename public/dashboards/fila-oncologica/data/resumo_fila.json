@@ -158,6 +158,162 @@
     }
   ],
   "por_ano_tratamento_sem_registro": 2445631,
+  "por_ano_diagnostico": [
+    {
+      "rotulo": "2013",
+      "ate_30": 54092,
+      "de_31_a_60": 32875,
+      "mais_de_60": 87619,
+      "sem_informacao": 6320,
+      "tratados": 174586,
+      "total": 180906,
+      "pct_acima_60": 50.19,
+      "pct_sem_informacao": 3.49
+    },
+    {
+      "rotulo": "2014",
+      "ate_30": 49246,
+      "de_31_a_60": 32016,
+      "mais_de_60": 89416,
+      "sem_informacao": 9780,
+      "tratados": 170678,
+      "total": 180458,
+      "pct_acima_60": 52.39,
+      "pct_sem_informacao": 5.42
+    },
+    {
+      "rotulo": "2015",
+      "ate_30": 48563,
+      "de_31_a_60": 32848,
+      "mais_de_60": 90625,
+      "sem_informacao": 11393,
+      "tratados": 172036,
+      "total": 183429,
+      "pct_acima_60": 52.68,
+      "pct_sem_informacao": 6.21
+    },
+    {
+      "rotulo": "2016",
+      "ate_30": 50571,
+      "de_31_a_60": 34216,
+      "mais_de_60": 92939,
+      "sem_informacao": 11294,
+      "tratados": 177726,
+      "total": 189020,
+      "pct_acima_60": 52.29,
+      "pct_sem_informacao": 5.98
+    },
+    {
+      "rotulo": "2017",
+      "ate_30": 51810,
+      "de_31_a_60": 35420,
+      "mais_de_60": 97353,
+      "sem_informacao": 11539,
+      "tratados": 184583,
+      "total": 196122,
+      "pct_acima_60": 52.74,
+      "pct_sem_informacao": 5.88
+    },
+    {
+      "rotulo": "2018",
+      "ate_30": 110523,
+      "de_31_a_60": 35872,
+      "mais_de_60": 109759,
+      "sem_informacao": 95828,
+      "tratados": 256154,
+      "total": 351982,
+      "pct_acima_60": 42.85,
+      "pct_sem_informacao": 27.23
+    },
+    {
+      "rotulo": "2019",
+      "ate_30": 142384,
+      "de_31_a_60": 38211,
+      "mais_de_60": 121086,
+      "sem_informacao": 262984,
+      "tratados": 301681,
+      "total": 564665,
+      "pct_acima_60": 40.14,
+      "pct_sem_informacao": 46.57
+    },
+    {
+      "rotulo": "2020",
+      "ate_30": 127790,
+      "de_31_a_60": 39955,
+      "mais_de_60": 106673,
+      "sem_informacao": 235739,
+      "tratados": 274418,
+      "total": 510157,
+      "pct_acima_60": 38.87,
+      "pct_sem_informacao": 46.21
+    },
+    {
+      "rotulo": "2021",
+      "ate_30": 132611,
+      "de_31_a_60": 42798,
+      "mais_de_60": 122808,
+      "sem_informacao": 276481,
+      "tratados": 298217,
+      "total": 574698,
+      "pct_acima_60": 41.18,
+      "pct_sem_informacao": 48.11
+    },
+    {
+      "rotulo": "2022",
+      "ate_30": 142118,
+      "de_31_a_60": 42477,
+      "mais_de_60": 133022,
+      "sem_informacao": 318209,
+      "tratados": 317617,
+      "total": 635826,
+      "pct_acima_60": 41.88,
+      "pct_sem_informacao": 50.05
+    },
+    {
+      "rotulo": "2023",
+      "ate_30": 152103,
+      "de_31_a_60": 43979,
+      "mais_de_60": 137247,
+      "sem_informacao": 346619,
+      "tratados": 333329,
+      "total": 679948,
+      "pct_acima_60": 41.17,
+      "pct_sem_informacao": 50.98
+    },
+    {
+      "rotulo": "2024",
+      "ate_30": 111504,
+      "de_31_a_60": 45214,
+      "mais_de_60": 129046,
+      "sem_informacao": 358881,
+      "tratados": 285764,
+      "total": 644645,
+      "pct_acima_60": 45.16,
+      "pct_sem_informacao": 55.67
+    },
+    {
+      "rotulo": "2025",
+      "ate_30": 81883,
+      "de_31_a_60": 40652,
+      "mais_de_60": 97496,
+      "sem_informacao": 325022,
+      "tratados": 220031,
+      "total": 545053,
+      "pct_acima_60": 44.31,
+      "pct_sem_informacao": 59.63
+    },
+    {
+      "rotulo": "2026",
+      "ate_30": 40933,
+      "de_31_a_60": 17536,
+      "mais_de_60": 21515,
+      "sem_informacao": 175542,
+      "tratados": 79984,
+      "total": 255526,
+      "pct_acima_60": 26.9,
+      "pct_sem_informacao": 68.7
+    }
+  ],
   "por_estadiamento": [
     {
       "rotulo": "0",
@@ -536,6 +692,324 @@
     ],
     "sem_registro_fora_do_escopo": 1333814,
     "pct_do_buraco_fora_do_escopo": 54.5
+  },
+  "intervalo_por_ano": [
+    {
+      "ano": "2013",
+      "publicado": 50.19,
+      "piso": 48.4,
+      "teto": 51.9,
+      "diagnosticados": 180906,
+      "pct_sem_registro": 3.5
+    },
+    {
+      "ano": "2014",
+      "publicado": 52.39,
+      "piso": 49.5,
+      "teto": 55.0,
+      "diagnosticados": 180458,
+      "pct_sem_registro": 5.4
+    },
+    {
+      "ano": "2015",
+      "publicado": 52.68,
+      "piso": 49.4,
+      "teto": 55.6,
+      "diagnosticados": 183429,
+      "pct_sem_registro": 6.2
+    },
+    {
+      "ano": "2016",
+      "publicado": 52.29,
+      "piso": 49.2,
+      "teto": 55.1,
+      "diagnosticados": 189020,
+      "pct_sem_registro": 6.0
+    },
+    {
+      "ano": "2017",
+      "publicado": 52.74,
+      "piso": 49.6,
+      "teto": 55.5,
+      "diagnosticados": 196122,
+      "pct_sem_registro": 5.9
+    },
+    {
+      "ano": "2018",
+      "publicado": 42.85,
+      "piso": 31.2,
+      "teto": 58.4,
+      "diagnosticados": 351982,
+      "pct_sem_registro": 27.2
+    },
+    {
+      "ano": "2019",
+      "publicado": 40.14,
+      "piso": 21.4,
+      "teto": 68.0,
+      "diagnosticados": 564665,
+      "pct_sem_registro": 46.6
+    },
+    {
+      "ano": "2020",
+      "publicado": 38.87,
+      "piso": 20.9,
+      "teto": 67.1,
+      "diagnosticados": 510157,
+      "pct_sem_registro": 46.2
+    },
+    {
+      "ano": "2021",
+      "publicado": 41.18,
+      "piso": 21.4,
+      "teto": 69.5,
+      "diagnosticados": 574698,
+      "pct_sem_registro": 48.1
+    },
+    {
+      "ano": "2022",
+      "publicado": 41.88,
+      "piso": 20.9,
+      "teto": 71.0,
+      "diagnosticados": 635826,
+      "pct_sem_registro": 50.0
+    },
+    {
+      "ano": "2023",
+      "publicado": 41.17,
+      "piso": 20.2,
+      "teto": 71.2,
+      "diagnosticados": 679948,
+      "pct_sem_registro": 51.0
+    },
+    {
+      "ano": "2024",
+      "publicado": 45.16,
+      "piso": 20.0,
+      "teto": 75.7,
+      "diagnosticados": 644645,
+      "pct_sem_registro": 55.7
+    },
+    {
+      "ano": "2025",
+      "publicado": 44.31,
+      "piso": 17.9,
+      "teto": 77.5,
+      "diagnosticados": 545053,
+      "pct_sem_registro": 59.6
+    },
+    {
+      "ano": "2026",
+      "publicado": 26.9,
+      "piso": 8.4,
+      "teto": 77.1,
+      "diagnosticados": 255526,
+      "pct_sem_registro": 68.7
+    }
+  ],
+  "cauda": {
+    "tratados": 3246804,
+    "atrasados": 1436604,
+    "faixas": [
+      {
+        "rotulo": "61 a 90 dias",
+        "casos": 385786,
+        "pct_dos_atrasados": 26.9,
+        "acumulado": 26.9
+      },
+      {
+        "rotulo": "91 a 120 dias",
+        "casos": 257053,
+        "pct_dos_atrasados": 17.9,
+        "acumulado": 44.7
+      },
+      {
+        "rotulo": "121 dias a 300 dias",
+        "casos": 497447,
+        "pct_dos_atrasados": 34.6,
+        "acumulado": 79.4
+      },
+      {
+        "rotulo": "301 dias a 365 dias",
+        "casos": 57315,
+        "pct_dos_atrasados": 4.0,
+        "acumulado": 83.4
+      },
+      {
+        "rotulo": "366 a 730 dias",
+        "casos": 122898,
+        "pct_dos_atrasados": 8.6,
+        "acumulado": 91.9
+      },
+      {
+        "rotulo": "mais de dois anos",
+        "casos": 116105,
+        "pct_dos_atrasados": 8.1,
+        "acumulado": 100.0
+      }
+    ],
+    "acima_de_120_dias": 793765,
+    "pct_dos_atrasados_acima_de_120": 55.3,
+    "acima_de_um_ano": 239003,
+    "pct_dos_atrasados_acima_de_um_ano": 16.6,
+    "antes_do_laudo": 110532,
+    "pct_antes_do_laudo": 3.4
+  },
+  "servicos": {
+    "minimo_casos": 500,
+    "unidades": 391,
+    "casos": 3187192,
+    "mediana": 42.8,
+    "p10": 13.4,
+    "p90": 62.8,
+    "piores": [
+      {
+        "codigo": "2281821",
+        "servico": "INSTITUTO ONCOLOGICO",
+        "tratados": 2423,
+        "pct_acima_60": 91.21
+      },
+      {
+        "codigo": "3477371",
+        "servico": "CRI CLINICA DE RADIOTERAPIA INGA",
+        "tratados": 4364,
+        "pct_acima_60": 87.21
+      },
+      {
+        "codigo": "6583326",
+        "servico": "CENTRO DE TRATAMENTO DE CANCER DE DOURADOS",
+        "tratados": 803,
+        "pct_acima_60": 86.18
+      },
+      {
+        "codigo": "2268779",
+        "servico": "CENTRO DE TERAPIA ONCOLOGICA SC LTDA",
+        "tratados": 1890,
+        "pct_acima_60": 85.08
+      },
+      {
+        "codigo": "0008753",
+        "servico": "INSTITUTO DE RADIOTERAPIA DO ABC",
+        "tratados": 2059,
+        "pct_acima_60": 82.08
+      },
+      {
+        "codigo": "2096498",
+        "servico": "HOSPITAL MUNICIPAL DR TABAJARA RAMOS",
+        "tratados": 3209,
+        "pct_acima_60": 80.84
+      },
+      {
+        "codigo": "7205686",
+        "servico": "INSTITUTO SUL PARANAENSE DE RADIOTERAPIA",
+        "tratados": 2169,
+        "pct_acima_60": 80.73
+      },
+      {
+        "codigo": "0025186",
+        "servico": "H FOA ECOSSISTEMA EM SAUDE E EDUCACAO ESCOLA MEDICA",
+        "tratados": 8266,
+        "pct_acima_60": 79.98
+      },
+      {
+        "codigo": "2269457",
+        "servico": "CLINICA DE RADIOTERAPIA OSOLANDO J MACHADO CATETE",
+        "tratados": 775,
+        "pct_acima_60": 79.74
+      },
+      {
+        "codigo": "6497489",
+        "servico": "ONCORADIUM",
+        "tratados": 3427,
+        "pct_acima_60": 79.34
+      },
+      {
+        "codigo": "4586298",
+        "servico": "HOSPITAL DE AMOR INTERESTADUAL DE LAGARTO",
+        "tratados": 689,
+        "pct_acima_60": 78.96
+      },
+      {
+        "codigo": "3145425",
+        "servico": "ONCOMINAS ONCOLOGIA E RADIOTERAPIA POUSO ALEGRE",
+        "tratados": 2068,
+        "pct_acima_60": 77.27
+      }
+    ],
+    "melhores": [
+      {
+        "codigo": "2765934",
+        "servico": "HOSPITAL DE CLINICAS DE SAO SEBASTIAO",
+        "tratados": 807,
+        "pct_acima_60": 0.25
+      },
+      {
+        "codigo": "0012556",
+        "servico": "HOSPITAL ORENCIO DE FREITAS",
+        "tratados": 619,
+        "pct_acima_60": 0.48
+      },
+      {
+        "codigo": "2192896",
+        "servico": "HOSPITAL METROPOLITANO ODILON BEHRENS HOB",
+        "tratados": 722,
+        "pct_acima_60": 0.83
+      },
+      {
+        "codigo": "7267975",
+        "servico": "SES RJ INSTITUTO ESTADUAL DO CEREBRO PAULO NIEMEYER",
+        "tratados": 812,
+        "pct_acima_60": 1.11
+      },
+      {
+        "codigo": "6095666",
+        "servico": "HOSPITAL MUNICIPAL DE BARUERI DR FRANCISCO MORAN",
+        "tratados": 984,
+        "pct_acima_60": 1.12
+      },
+      {
+        "codigo": "0015407",
+        "servico": "HOSPITAL UNIVERSITARIO CAJURU",
+        "tratados": 729,
+        "pct_acima_60": 1.23
+      },
+      {
+        "codigo": "9543856",
+        "servico": "IMIGRANTES HOSPITAL E MATERNIDADE",
+        "tratados": 543,
+        "pct_acima_60": 1.29
+      },
+      {
+        "codigo": "2726971",
+        "servico": "HOSPITAL GETULIO VARGAS",
+        "tratados": 924,
+        "pct_acima_60": 1.41
+      },
+      {
+        "codigo": "2436450",
+        "servico": "HOSPITAL REGIONAL HANS DIETER SCHIMIDT",
+        "tratados": 1113,
+        "pct_acima_60": 1.62
+      },
+      {
+        "codigo": "2802783",
+        "servico": "HOSPITAL GETULIO VARGAS",
+        "tratados": 2981,
+        "pct_acima_60": 2.05
+      },
+      {
+        "codigo": "2058391",
+        "servico": "HOSPITAL ISRAELITA ALBERT EINSTEIN",
+        "tratados": 505,
+        "pct_acima_60": 2.57
+      },
+      {
+        "codigo": "0220337",
+        "servico": "HOSPITAL DE CLINICAS DE CAMPINA GRANDE",
+        "tratados": 918,
+        "pct_acima_60": 2.61
+      }
+    ]
   },
   "municipal_registros": 76914,
   "municipal_unidades": 5603,

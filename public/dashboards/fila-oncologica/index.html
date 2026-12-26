@@ -41,12 +41,23 @@
 
 <section id="serie">
   <div class="glass panel">
-    <h2>Treze anos de prazo</h2>
-    <p class="lead">Proporção de casos tratados fora do prazo legal, por ano de tratamento. A melhora entre 2017 e 2019 foi real. O que veio depois também.</p>
-    <div id="chart-serie"></div>
-    <p class="note" id="nota-serie"></p>
+    <h2>A melhora de 2018 não existiu</h2>
+    <p class="lead">Lendo só a linha publicada, a fila melhora muito em 2018 e se estabiliza. Mas 2018 é também o ano em que o registro de tratamento desaba: antes dele o painel sabia o desfecho de 94% dos diagnosticados, depois passa a não saber o de metade. A faixa clara é o que se pode afirmar sobre quem foi diagnosticado em cada ano, dado o que não se sabe, e a largura dela é exatamente a parcela de casos sem desfecho registrado. A queda da linha acontece exatamente quando a faixa se abre, e não há como separar uma coisa da outra.</p>
+    <div id="chart-intervalo"></div>
+    <p class="note" id="nota-intervalo"></p>
   </div>
 </section>
+
+<section id="cauda">
+  <div class="glass panel">
+    <h2>Passar do prazo não é quase chegar</h2>
+    <p class="lead">A lei divide o mundo em até 60 dias e depois disso, e o painel oficial para aí. Mas a base guarda faixas mais finas, e elas mostram que o atraso típico não é de alguns dias.</p>
+    <div id="chart-cauda"></div>
+    <p class="note" id="nota-cauda"></p>
+  </div>
+</section>
+
+
 
 <section id="estadio">
   <div class="glass panel">
@@ -72,6 +83,16 @@
     <p class="lead">A espera cresce de forma quase contínua da infância à velhice. Criança e adolescente entram em tratamento rápido, e cada faixa seguinte espera um pouco mais que a anterior. A curva só cede depois dos 80, o que provavelmente diz mais sobre quais tratamentos são indicados nessa idade do que sobre prioridade.</p>
     <div id="chart-idade"></div>
     <p class="note" id="nota-idade"></p>
+  </div>
+</section>
+
+<section id="servicos">
+  <div class="glass panel">
+    <h2>A demora tem endereço</h2>
+    <p class="lead">Município de residência diz onde o paciente mora, não onde ele espera. O painel também registra o estabelecimento que tratou, e aí a pergunta muda: entre serviços que fazem o mesmo trabalho, sob a mesma lei, quanto varia o tempo? Só entram serviços com volume para a proporção significar algo.</p>
+    <div class="figs" id="figs-servicos" style="margin-bottom:20px"></div>
+    <div class="scroll"><table id="tbl-servicos"></table></div>
+    <p class="note" id="nota-servicos"></p>
   </div>
 </section>
 
@@ -102,7 +123,8 @@
         <p><strong>Volume mínimo, e o que ele custa.</strong> Município com poucos casos produz proporção instável: dois pacientes mudam dez pontos. A fila só inclui unidades com pelo menos 30 casos tratados no ano de referência. <span id="m-piso"></span> O número de casos aparece sempre ao lado da proporção, para você julgar cada linha.</p>
       </div>
       <div>
-        <p style="margin-top:0"><strong>São dois anos diferentes.</strong> Vale saber antes de comparar as duas seções. A série nacional é por <em>ano do tratamento</em>: cada caso entra no ano em que começou a tratar. A tabela geográfica é por <em>ano do diagnóstico</em>: cada caso entra no ano em que o laudo saiu, mesmo que o tratamento tenha vindo depois. Por isso o mesmo ano não bate entre as duas, e a proporção sem registro só aparece na segunda, já que quem nunca tratou não tem ano de tratamento.</p>
+        <p style="margin-top:0"><strong>A cobertura quebra em 2018.</strong> <span id="m-quebra"></span></p>
+        <p><strong>São dois anos diferentes.</strong> Vale saber antes de comparar as duas seções. A série nacional é por <em>ano do tratamento</em>: cada caso entra no ano em que começou a tratar. A tabela geográfica é por <em>ano do diagnóstico</em>: cada caso entra no ano em que o laudo saiu, mesmo que o tratamento tenha vindo depois. Por isso o mesmo ano não bate entre as duas, e a proporção sem registro só aparece na segunda, já que quem nunca tratou não tem ano de tratamento.</p>
         <p><strong>Residência, não atendimento.</strong> O recorte é o município onde o paciente mora. A demora, porém, é produzida onde o tratamento acontece. Cidade pequena sem serviço de oncologia costuma exibir o desempenho do centro que a atende, não o seu próprio. A camada de região de saúde existe para isso: ela agrupa município e referência na mesma linha.</p>
         <p><strong>Quatro diagnósticos, uma lei.</strong> <span id="m-escopo"></span></p>
         <p><strong>Estadiamento parcial.</strong> <span id="m-estadio"></span> O resto vem como "não se aplica" ou "ignorado" e fica fora do gráfico por não ser estádio. Ler aquela seção como se cobrisse todos os casos superestima o que se sabe.</p>
@@ -148,32 +170,60 @@ function barras(alvo, itens, cor) {
 
   document.getElementById("figs").innerHTML = [
     ["bad", pct(penult.pct_acima_60), `dos casos tratados em ${penult.rotulo} começaram depois dos 60 dias que a lei dá`],
-    ["bad", pct(serie.find(l => l.rotulo === "2019")?.pct_acima_60), "era a proporção em 2019, o melhor ano da série"],
+    ["bad", pct(resumo.cauda?.pct_dos_atrasados_acima_de_120), "dos que passaram do prazo esperaram mais de 120 dias, o dobro da lei"],
     ["", fmt(resumo.municipal_com_volume), `municípios com volume suficiente para medir em ${resumo.municipal_ano_referencia}`],
-    ["bad", pct(resumo.municipal_mediana_pct_acima_60), "é a mediana municipal da espera além do prazo"],
+    ["bad", pct(resumo.servicos?.p90), "é a proporção no serviço do percentil 90, contra " + pct(resumo.servicos?.p10) + " no percentil 10"],
   ].map(([cls, n, l]) => `<div class="glass fig ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
 
-  // --- série ---
+  // --- intervalo por ano de diagnóstico ---
   (function () {
-    const W = 860, H = 330, pad = {t: 20, r: 20, b: 36, l: 46};
-    const x = i => pad.l + i * (W - pad.l - pad.r) / (serie.length - 1);
-    const y = v => pad.t + (70 - v) * (H - pad.t - pad.b) / 50;
-    const pts = serie.map((l, i) => `${x(i)},${y(l.pct_acima_60)}`).join(" ");
-    const grade = [20, 30, 40, 50, 60, 70].map(v =>
+    const dados = resumo.intervalo_por_ano || [];
+    if (!dados.length) return;
+    const W = 880, H = 360, pad = {t: 18, r: 18, b: 38, l: 46};
+    const x = i => pad.l + i * (W - pad.l - pad.r) / (dados.length - 1);
+    const y = v => pad.t + (85 - v) * (H - pad.t - pad.b) / 85;
+    const grade = [0, 20, 40, 60, 80].map(v =>
       `<line x1="${pad.l}" y1="${y(v)}" x2="${W - pad.r}" y2="${y(v)}" stroke="rgba(9,9,9,.08)"/>
        <text x="${pad.l - 8}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#6d6860" font-family="IBM Plex Mono,monospace">${v}%</text>`).join("");
-    const dots = serie.map((l, i) =>
-      `<circle cx="${x(i)}" cy="${y(l.pct_acima_60)}" r="4" fill="#9c3b28"${i === serie.length - 1 ? ' fill-opacity="0.35"' : ""}/>
-       <text x="${x(i)}" y="${y(l.pct_acima_60) - 12}" font-size="11" text-anchor="middle" fill="#9c3b28" font-family="IBM Plex Mono,monospace">${l.pct_acima_60.toFixed(0)}</text>
-       <text x="${x(i)}" y="${H - 12}" font-size="11" text-anchor="middle" fill="#6d6860" font-family="IBM Plex Mono,monospace">${l.rotulo}</text>`).join("");
-    document.getElementById("chart-serie").innerHTML =
-      `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Proporção acima de 60 dias por ano">
-        ${grade}<polyline points="${pts}" fill="none" stroke="#9c3b28" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`;
-    const melhor = serie.reduce((a, b) => b.pct_acima_60 < a.pct_acima_60 ? b : a);
-    document.getElementById("nota-serie").textContent =
-      `O melhor ano da série foi ${melhor.rotulo}, com ${pct(melhor.pct_acima_60)}. Em ${penult.rotulo} está em ${pct(penult.pct_acima_60)}. ` +
-      `São ${fmt(tratadosTotal)} casos tratados no período, dos quais ${fmt(serie.reduce((s, l) => s + l.mais_de_60, 0))} começaram fora do prazo. ` +
-      `${ult.rotulo} aparece no gráfico com o ano ainda em curso, por isso o último ponto é claro.`;
+    // A faixa é o que não se sabe. Desenhar o teto e voltar pelo piso.
+    const faixa = dados.map((d, i) => `${x(i)},${y(d.teto)}`).join(" ") + " " +
+                  dados.map((d, i) => `${x(i)},${y(d.piso)}`).reverse().join(" ");
+    const linha = dados.map((d, i) => `${x(i)},${y(d.publicado)}`).join(" ");
+    // 2018 é onde o registro quebra; marcar para o olho não ter que procurar.
+    const iq = dados.findIndex(d => d.ano === "2018");
+    const quebra = iq < 0 ? "" :
+      `<line x1="${x(iq)}" y1="${pad.t}" x2="${x(iq)}" y2="${H - pad.b}" stroke="#2b2824" stroke-width="1" stroke-dasharray="4 4" opacity=".5"/>
+       <text x="${x(iq) + 6}" y="${pad.t + 12}" font-size="10.5" fill="#2b2824" font-family="Inter,sans-serif">registro quebra aqui</text>`;
+    const pontos = dados.map((d, i) =>
+      `<circle cx="${x(i)}" cy="${y(d.publicado)}" r="3.5" fill="#9c3b28"/>
+       <text x="${x(i)}" y="${H - 12}" font-size="10.5" text-anchor="middle" fill="#6d6860" font-family="IBM Plex Mono,monospace">${d.ano.slice(2)}</text>`).join("");
+    document.getElementById("chart-intervalo").innerHTML =
+      `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Proporção acima de 60 dias por ano de diagnóstico, com o intervalo do que não se sabe">
+        ${grade}<polygon points="${faixa}" fill="#9c3b28" fill-opacity=".13"/>
+        <polyline points="${linha}" fill="none" stroke="#9c3b28" stroke-width="2.5" stroke-linejoin="round"/>${quebra}${pontos}</svg>`;
+    const a = dados[0], z = dados[dados.length - 1];
+    const antes = dados.filter(d => +d.ano <= 2017), depois = dados.filter(d => +d.ano >= 2019);
+    const med = v => { const o = v.slice().sort((p, q) => p - q); return o[Math.floor(o.length / 2)]; };
+    document.getElementById("nota-intervalo").textContent =
+      `Linha: proporção entre os tratados, que é o número publicável. Faixa: do piso, se todo mundo sem registro tiver tratado no prazo, ao teto, se nenhum tiver. ` +
+      `A largura da faixa é a parcela sem desfecho: ${pct(a.pct_sem_registro)} em ${a.ano}, ${pct(z.pct_sem_registro)} em ${z.ano}. ` +
+      `A mediana da linha cai de ${pct(med(antes.map(d => d.publicado)))} até 2017 para ${pct(med(depois.map(d => d.publicado)))} de 2019 em diante, no mesmo movimento em que a cobertura some. ` +
+      `Os últimos anos ainda recebem registro, então o teto deles é alto também por isso.`;
+  })();
+
+  // --- cauda da espera ---
+  (function () {
+    const c = resumo.cauda;
+    if (!c || !c.faixas) return;
+    barras("chart-cauda", c.faixas.map(f => ({
+      rotulo: f.rotulo, valor: f.pct_dos_atrasados, n: f.casos,
+    })), it => it.valor > 30 ? "#b4472f" : it.valor > 15 ? "#c98a3c" : "#9c8f7d");
+    document.getElementById("nota-cauda").textContent =
+      `Percentual sobre os ${fmt(c.atrasados)} casos que passaram do prazo. ` +
+      `${pct(c.pct_dos_atrasados_acima_de_120)} deles esperaram mais de 120 dias, o dobro do que a lei permite, ` +
+      `e ${pct(c.pct_dos_atrasados_acima_de_um_ano)} esperaram mais de um ano. ` +
+      `Outros ${fmt(c.antes_do_laudo)} casos, ${pct(c.pct_antes_do_laudo)} dos tratados, começaram antes da data do laudo, ` +
+      `o que acontece quando a própria cirurgia dá o diagnóstico; esses contam como dentro do prazo.`;
   })();
 
   // --- estadiamento ---
@@ -289,6 +339,29 @@ function barras(alvo, itens, cor) {
       `poucas dezenas de casos e a proporção não significa nada.`;
   }
 
+  // --- serviços ---
+  (function () {
+    const sv = resumo.servicos;
+    if (!sv || !sv.piores) return;
+    document.getElementById("figs-servicos").innerHTML = [
+      [fmt(sv.unidades), `serviços com ao menos ${fmt(sv.minimo_casos)} casos tratados`],
+      [pct(sv.mediana), "é a mediana entre eles"],
+      [pct(sv.p90) + " / " + pct(sv.p10), "separa o percentil 90 do percentil 10"],
+    ].map(([n, l]) => `<div class="glass fig"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    tabela(document.getElementById("tbl-servicos"), [
+      {rotulo: "Serviço", get: r => r.servico},
+      {rotulo: "CNES", get: r => r.codigo},
+      {rotulo: "Tratados", num: true, get: r => fmt(r.tratados)},
+      {rotulo: "Acima de 60 dias", num: true, get: r => pct(r.pct_acima_60)},
+    ], [...sv.piores, ...sv.melhores]);
+    document.getElementById("nota-servicos").textContent =
+      `Os ${sv.piores.length} serviços mais lentos e os ${sv.melhores.length} mais rápidos, entre os ${fmt(sv.unidades)} ` +
+      `com ao menos ${fmt(sv.minimo_casos)} casos tratados desde 2013, que cobrem ${fmt(sv.casos)} casos. ` +
+      `A distância entre os extremos é de duas ordens de grandeza, dentro do mesmo sistema e da mesma lei. ` +
+      `Serviço lento não é necessariamente serviço ruim: quem concentra radioterapia herda a fila de uma região inteira, ` +
+      `e quem trata sobretudo por cirurgia resolve rápido por natureza do tratamento.`;
+  })();
+
   // --- números da caixa de método, para não haver número escrito à mão ---
   const estConhecido = resumo.por_estadiamento
         .filter(l => /^[0-4]$/.test(l.rotulo)).reduce((a, l) => a + l.tratados, 0);
@@ -297,6 +370,7 @@ function barras(alvo, itens, cor) {
     "m-cob": `Dos ${fmt(cob.diagnosticados)} casos diagnosticados desde 2013, ${pct(cob.pct_sem_registro)} nunca aparecem com tratamento registrado, e toda proporção desta página é calculada sem eles.`,
     "m-limites": `Se nenhuma dessas pessoas tiver começado no prazo, a parcela dos diagnosticados que passou dos 60 dias chega a ${pct(cob.teto_sobre_diagnosticados)}; se todas tiverem começado no prazo, fica em ${pct(cob.piso_sobre_diagnosticados)}. A verdade está nesse intervalo, e o painel publica ${pct(cob.pct_acima_60_entre_tratados)}.`,
     "m-piso": `Em ${resumo.municipal_ano_referencia} isso mantém ${fmt(resumo.municipal_com_volume)} municípios, com ${pct(resumo.municipal_pct_casos_cobertos)} dos casos tratados, e deixa ${fmt(resumo.municipal_fora_do_piso)} municípios de fora, com os ${pct(100 - resumo.municipal_pct_casos_cobertos)} restantes. A camada de região de saúde não perde ninguém: todas as ${fmt(resumo.regiao_saude_com_volume)} regiões passam no piso.`,
+    "m-quebra": `Até 2017 o painel sabia o desfecho de cerca de 94% dos diagnosticados; de 2019 em diante não sabe o de aproximadamente metade. A proporção publicada cai no mesmo ano em que essa cobertura desaba, e não há como separar quanto foi atendimento mais rápido e quanto foi registro mais incompleto. Comparar um ano anterior a 2018 com um posterior é comparar duas bases diferentes.`,
     "m-escopo": `O número geral desta página soma os quatro grupos de diagnóstico do painel, e só um está sob a garantia de 60 dias. Restrito a ele, a proporção entre tratados sobe de ${pct(cob.pct_acima_60_entre_tratados)} para ${pct(esc.pct_acima_60_entre_tratados)}, e o intervalo sobre os diagnosticados fecha de ${pct(cob.piso_sobre_diagnosticados)}–${pct(cob.teto_sobre_diagnosticados)} para ${pct(esc.piso_sobre_diagnosticados)}–${pct(esc.teto_sobre_diagnosticados)}. A série por ano e a tabela geográfica ainda somam os quatro: separá-las exige um cruzamento que o painel do DATASUS não devolve numa consulta só.`,
     "m-estadio": `O gráfico por estádio cobre ${pct(100 * estConhecido / estTotal)} dos casos tratados.`,
   };

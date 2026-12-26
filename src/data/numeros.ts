@@ -43,6 +43,7 @@ export const numeros = (l: Locale) => ({
     regioes: inteiro(fila.regiao_saude_unidades, l),
     semRegistro: inteiro(fila.cobertura.sem_registro, l),
     pctSemRegistro: porcento(fila.cobertura.pct_sem_registro, l),
+    pctCauda120: porcento(fila.cauda.pct_dos_atrasados_acima_de_120, l),
     piso: porcento(fila.cobertura.piso_sobre_diagnosticados, l),
     teto: porcento(fila.cobertura.teto_sobre_diagnosticados, l),
   },

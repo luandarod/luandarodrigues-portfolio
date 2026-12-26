@@ -57,6 +57,36 @@ def comparar(antes: dict, agora: dict) -> list[str]:
         if a is not None and b is not None and abs(b - a) > TOLERANCIA_PP:
             problemas.append(f"cobertura.{campo} saltou de {a}% para {b}%")
 
+    xa, xb = antes.get("cauda") or {}, agora.get("cauda") or {}
+    if xa and not xb:
+        problemas.append("o bloco da cauda desapareceu")
+    for campo in ("pct_dos_atrasados_acima_de_120", "pct_dos_atrasados_acima_de_um_ano",
+                  "pct_antes_do_laudo"):
+        a, b = xa.get(campo), xb.get(campo)
+        if a is not None and b is not None and abs(b - a) > TOLERANCIA_PP:
+            problemas.append(f"cauda.{campo} saltou de {a}% para {b}%")
+
+    sa, sb = antes.get("servicos") or {}, agora.get("servicos") or {}
+    if sa and not sb:
+        problemas.append("o bloco de serviços desapareceu")
+    for campo in ("mediana", "p10", "p90"):
+        a, b = sa.get(campo), sb.get(campo)
+        if a is not None and b is not None and abs(b - a) > TOLERANCIA_PP:
+            problemas.append(f"servicos.{campo} saltou de {a}% para {b}%")
+    if sa.get("unidades") and sb.get("unidades", 0) < sa["unidades"] * (1 - QUEDA_MAXIMA):
+        problemas.append(f"serviços caíram de {sa['unidades']} para {sb.get('unidades')}")
+
+    ia, ib = antes.get("intervalo_por_ano") or [], agora.get("intervalo_por_ano") or []
+    if ia and not ib:
+        problemas.append("o intervalo por ano desapareceu")
+    porano = {l["ano"]: l for l in ia}
+    for linha in ib:
+        velho = porano.get(linha["ano"])
+        if velho and abs(linha["publicado"] - velho["publicado"]) > TOLERANCIA_PP:
+            problemas.append(
+                f"intervalo {linha['ano']}: publicado saltou de "
+                f"{velho['publicado']}% para {linha['publicado']}%")
+
     ea, eb = antes.get("escopo_da_lei") or {}, agora.get("escopo_da_lei") or {}
     if ea and not eb:
         problemas.append("o recorte da Lei 12.732 desapareceu")
