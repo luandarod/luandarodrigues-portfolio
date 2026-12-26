@@ -218,14 +218,16 @@ function barras(alvo, itens, cor) {
 
   // --- estadiamento ---
   (function () {
-    const ordem = {"0": "Estádio 0", "1": "Estádio 1", "2": "Estádio 2", "3": "Estádio 3", "4": "Estádio 4"};
+    // O DATASUS devolve 0 a 4; o TNM numera em romanos, menos o zero.
+    const ordem = {"0": "Estádio 0", "1": "Estádio I", "2": "Estádio II",
+                   "3": "Estádio III", "4": "Estádio IV"};
     const itens = resumo.por_estadiamento
       .filter(l => ordem[l.rotulo])
       .map(l => ({rotulo: ordem[l.rotulo], valor: l.pct_acima_60, n: l.tratados}));
-    barras("chart-estadio", itens, it => /1|2/.test(it.rotulo) ? "#9c3b28" : "#b08a6a");
-    const i1 = itens.find(i => i.rotulo === "Estádio 1"), i4 = itens.find(i => i.rotulo === "Estádio 4");
+    barras("chart-estadio", itens, it => /^Estádio I{1,2}$/.test(it.rotulo) ? "#9c3b28" : "#b08a6a");
+    const i1 = itens.find(i => i.rotulo === "Estádio I"), i4 = itens.find(i => i.rotulo === "Estádio IV");
     document.getElementById("nota-estadio").textContent =
-      `No estádio 1, ${pct(i1.valor)} dos casos passam dos 60 dias. No estádio 4, ${pct(i4.valor)}. ` +
+      `No estádio I, ${pct(i1.valor)} dos casos passam dos 60 dias. No estádio IV, ${pct(i4.valor)}. ` +
       `São ${pct(i1.valor - i4.valor).replace("%", "")} pontos percentuais de diferença, na direção contrária à intuição.`;
   })();
 

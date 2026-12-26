@@ -314,7 +314,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         number: '02',
         metric: '53% past the legal deadline',
         title: 'The Queue Brazil Actually Measures',
-        summary: 'Brazil has promised a national SUS waiting-list panel since 2025 and still has not delivered one. But one queue has been measured case by case since 2013, because a law forced it: cancer. Law 12.732 gives 60 days between diagnosis and the start of treatment. This panel tracks that deadline across every municipality, and finds two things no official dashboard shows. The share of patients treated late fell to 38% in 2019 and has climbed back to 53% since. And the delay is worst in early-stage disease: stage 1 and 2 patients, the ones most likely to be cured, wait longer than stage 4.',
+        summary: 'Brazil has promised a national SUS waiting-list panel since 2025 and still has not delivered one. But one queue has been measured case by case since 2013, because a law forced it: cancer. Law 12.732 gives 60 days between diagnosis and the start of treatment. This panel tracks that deadline across every municipality, and finds two things no official dashboard shows. The share of patients treated late fell to 38% in 2019 and has climbed back to 53% since. And the delay is worst in early-stage disease: patients at stage I and II, the ones most likely to be cured, wait longer than those at stage IV.',
         cluster: 'health',
         meta: [
           { label: 'Scope', title: '13 years, every municipality', text: '5,603 municipalities and 446 health regions, by patient residence, from the DATASUS oncology panel.' },
@@ -671,7 +671,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         number: '02',
         metric: '53% fora do prazo legal',
         title: 'A Fila que o Brasil Realmente Mede',
-        summary: 'O painel nacional de filas do SUS foi prometido em 2025, depois para o fim de 2026, e não saiu. Mas uma fila o país mede caso a caso desde 2013, porque uma lei obrigou: a do câncer. A Lei 12.732 dá 60 dias entre o diagnóstico e o início do tratamento. Este painel acompanha esse prazo em todos os municípios e encontra duas coisas que nenhum painel oficial mostra. A proporção de pacientes tratados fora do prazo caiu para 38% em 2019 e voltou a subir até 53%. E a demora é pior no câncer inicial: quem está em estádio 1 e 2, com mais chance de cura, espera mais do que quem está em estádio 4.',
+        summary: 'O painel nacional de filas do SUS foi prometido em 2025, depois para o fim de 2026, e não saiu. Mas uma fila o país mede caso a caso desde 2013, porque uma lei obrigou: a do câncer. A Lei 12.732 dá 60 dias entre o diagnóstico e o início do tratamento. Este painel acompanha esse prazo em todos os municípios e encontra duas coisas que nenhum painel oficial mostra. A proporção de pacientes tratados fora do prazo caiu para 38% em 2019 e voltou a subir até 53%. E a demora é pior no câncer inicial: quem está em estádio I e II, com mais chance de cura, espera mais do que quem está em estádio IV.',
         cluster: 'health',
         meta: [
           { label: 'Escopo', title: '13 anos, todos os municípios', text: '5.603 municípios e 446 regiões de saúde, por residência do paciente, a partir do Painel-Oncologia do DATASUS.' },
