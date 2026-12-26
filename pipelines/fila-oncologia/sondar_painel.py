@@ -29,6 +29,11 @@ def main() -> int:
     # Os campos de seleção são o que permite restringir a consulta sem baixar
     # tudo e filtrar depois. Preciso do nome exato de cada um e do texto exato
     # de cada opção, porque é assim que o TabNet os identifica.
+    for eixo in ("Linha", "Coluna"):
+        print(f"\nopções de {eixo}:", flush=True)
+        for _, texto in painel.form.selects.get(eixo, []):
+            print(f"    {texto.strip()!r}", flush=True)
+
     print("\ncampos de seleção disponíveis:", flush=True)
     for campo, opcoes in sorted(painel.form.selects.items()):
         if not campo.startswith("S") or campo.startswith("Sel") or campo == painel.campo_periodo:
