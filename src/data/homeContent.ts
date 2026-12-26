@@ -1,3 +1,7 @@
+import { numeros } from './numeros';
+
+const N = { en: numeros('en'), pt: numeros('pt') };
+
 export type LocaleCode = 'en' | 'pt-BR';
 export type ClusterKey = 'health' | 'models' | 'ops';
 export type PanelId = 'projects' | 'notebooks' | 'methodtab' | 'stack' | 'background';
@@ -296,30 +300,14 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
     projects: [
       {
         number: '01',
-        metric: '381 foods catalogued',
-        title: 'Pode Comer?',
-        summary: 'A live bilingual web app that answers a narrow, high-stakes question: is this specific Brazilian food safe for someone with a given allergy or intolerance? Instead of rigid category rules, every entry ties its risk reading to a graded, DOI-verified source, covering 13 allergy and intolerance profiles from anaphylaxis-risk allergens to lactose and FODMAP. It ships as a fast, installable PWA people use for real grocery-aisle decisions.',
-        cluster: 'health',
-        meta: [
-          { label: 'Scope', title: 'Food safety lookup', text: '381 foods and preparations, 675 search aliases and 13 allergy/intolerance profiles, in Portuguese and English.' },
-          { label: 'Method', title: 'React + evidence pipeline', text: 'TypeScript/React PWA with a DOI-verified bibliography and a data-governance process that adds or updates risk data without silently changing existing readings.' },
-          { label: 'Decision value', title: 'Everyday safety', text: 'Lets someone with an allergy or intolerance decide in seconds whether a specific food is safe for them, with the evidence one click away.' },
-        ],
-        metaLine: 'Consumer Health App · Food Safety · Evidence-Based · PT/EN',
-        actions: [
-          { label: 'Open app', href: 'https://podecomer.app.br', external: true },
-        ],
-      },
-      {
-        number: '02',
-        metric: '53% past the legal deadline',
+        metric: `${N.en.fila.pctRecente} of treated patients past the deadline`,
         title: 'The Queue Brazil Actually Measures',
-        summary: 'Brazil has promised a national SUS waiting-list panel since 2025 and still has not delivered one. But one queue has been measured case by case since 2013, because a law forced it: cancer. Law 12.732 gives 60 days between diagnosis and the start of treatment. This panel tracks that deadline across every municipality, and finds two things no official dashboard shows. The share of patients treated late fell to 38% in 2019 and has climbed back to 53% since. And the delay is worst in early-stage disease: patients at stage I and II, the ones most likely to be cured, wait longer than those at stage IV.',
+        summary: `Brazil has promised a national SUS waiting-list panel since 2025 and still has not delivered one. But one queue has been measured case by case since 2013, because a law forced it: cancer. Law 12.732 gives 60 days between the pathology report and the start of treatment. This panel tracks that deadline across every municipality, and finds two things no official dashboard shows. Among patients who were treated, the share starting late fell to ${N.en.fila.pctMelhor} in ${N.en.fila.anoMelhor} and has climbed back to ${N.en.fila.pctRecente} by ${N.en.fila.anoRecente}. And the delay is worst in early-stage disease: patients at stage I and II, the ones most likely to be cured, wait longer than those at stage IV.`,
         cluster: 'health',
         meta: [
-          { label: 'Scope', title: '13 years, every municipality', text: '5,603 municipalities and 446 health regions, by patient residence, from the DATASUS oncology panel.' },
+          { label: 'Scope', title: '13 years, every municipality', text: `${N.en.fila.municipios} municipalities and ${N.en.fila.regioes} health regions, by patient residence, from the DATASUS oncology panel.` },
           { label: 'Finding', title: 'Delay inverts with severity', text: 'Early-stage cases exceed the deadline far more often than late-stage ones, so early detection is being spent on waiting.' },
-          { label: 'Honesty', title: 'The missing records counted', text: '2,445,631 cases carry no treatment record at all; every rate is computed over treated cases and the gap is shown, not buried.' },
+          { label: 'Honesty', title: 'The missing records counted', text: `${N.en.fila.semRegistro} cases (${N.en.fila.pctSemRegistro}) carry no treatment record at all, so the published rate covers only those treated. For everyone diagnosed, the true share starting late sits between ${N.en.fila.piso} and ${N.en.fila.teto}, and the panel says so.` },
         ],
         metaLine: 'Public Health · Waiting Times · Oncology · Health Policy',
         actions: [
@@ -328,8 +316,8 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '03',
-        metric: '5,570 municipalities',
+        number: '02',
+        metric: `${N.en.atlas.municipios} municipalities`,
         title: 'Measles Vaccination Gap Atlas',
         summary: 'Brazil has no endemic measles transmission, but herd protection is decided municipality by municipality. This atlas screens eight years of measles-mumps-rubella coverage across every Brazilian municipality and ranks where the gap to the 95% target accumulated. The finding that drives it: the first dose fell and partly recovered, while the second dose, the one that closes susceptibility, never did. A separate layer flags implausible records instead of ranking them blindly, because treating bad registration as a coverage gap produces the wrong priority list.',
         cluster: 'health',
@@ -342,6 +330,22 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         actions: [
           { label: 'Open atlas', href: '/dashboards/atlas-vacinacao-sarampo-brasil/' },
           { label: 'Open repository', href: 'https://github.com/luandarod/atlas-vacinacao-sarampo-brasil', external: true },
+        ],
+      },
+      {
+        number: '03',
+        metric: '381 foods catalogued',
+        title: 'Pode Comer?',
+        summary: 'A live bilingual web app that answers a narrow, high-stakes question: is this specific Brazilian food safe for someone with a given allergy or intolerance? Instead of rigid category rules, every entry ties its risk reading to a graded, DOI-verified source, covering 13 allergy and intolerance profiles from anaphylaxis-risk allergens to lactose and FODMAP. It ships as a fast, installable PWA people use for real grocery-aisle decisions.',
+        cluster: 'health',
+        meta: [
+          { label: 'Scope', title: 'Food safety lookup', text: '381 foods and preparations, 675 search aliases and 13 allergy/intolerance profiles, in Portuguese and English.' },
+          { label: 'Method', title: 'React + evidence pipeline', text: 'TypeScript/React PWA with a DOI-verified bibliography and a data-governance process that adds or updates risk data without silently changing existing readings.' },
+          { label: 'Decision value', title: 'Everyday safety', text: 'Lets someone with an allergy or intolerance decide in seconds whether a specific food is safe for them, with the evidence one click away.' },
+        ],
+        metaLine: 'Consumer Health App · Food Safety · Evidence-Based · PT/EN',
+        actions: [
+          { label: 'Open app', href: 'https://podecomer.app.br', external: true },
         ],
       },
       {
@@ -363,6 +367,23 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
       },
       {
         number: '05',
+        metric: '918 observations',
+        title: 'Heart Disease Risk Prediction',
+        summary: 'This model shows how structured clinical variables can support earlier risk interpretation without pretending to automate diagnosis. With 918 observations and 11 predictors, I compared performance across the main validation metrics, framed the model as analytical support for triage, and made the limits explicit so the result stays useful, cautious and clinically interpretable.',
+        cluster: 'models',
+        meta: [
+          { label: 'Scope', title: 'Clinical data', text: 'Age, symptoms, blood pressure, cholesterol, ECG, angina and ST slope.' },
+          { label: 'Method', title: 'Responsible ML', text: 'Validation, ROC-AUC, F1-score, confusion matrix and interpretation.' },
+          { label: 'Decision value', title: 'Triage', text: 'Supports prioritization with clinical caution and ethical limits.' },
+        ],
+        metaLine: 'Machine Learning · Clinical Risk · Scikit-learn · Responsible ML',
+        actions: [
+          { label: 'Open panel', href: '/dashboards/heart-disease-risk-prediction/' },
+          { label: 'Open repository', href: 'https://github.com/luandarod/heart-disease-risk-prediction', external: true },
+        ],
+      },
+      {
+        number: '06',
         metric: 'Workforce planning layer',
         title: 'Workforce & Labor Market Intelligence',
         summary: 'This project turns fragmented workforce signals into a decision-ready view of retention pressure, labor-market tension and hiring risk. I structured internal people data with external context, KPI logic and interactive filters so the final product can help teams identify where cost, churn risk and talent scarcity converge instead of reading HR metrics in isolation.',
@@ -379,7 +400,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '06',
+        number: '07',
         metric: 'Lakehouse + app',
         title: 'Crypto Market Intelligence Lakehouse',
         summary: 'This platform turns crypto market signals into an analytical product that ranks which assets and narratives deserve attention. I structured public spot, derivatives and on-chain data through a Databricks-oriented bronze-silver-gold flow, then published both a case-study layer and a separate interactive app from the same curated output.',
@@ -393,23 +414,6 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         actions: [
           { label: 'Open panel', href: 'https://crypto-market-intelligence-lakehous.vercel.app', external: true },
           { label: 'Open repository', href: 'https://github.com/luandarod/crypto-market-intelligence-lakehouse', external: true },
-        ],
-      },
-      {
-        number: '07',
-        metric: '918 observations',
-        title: 'Heart Disease Risk Prediction',
-        summary: 'This model shows how structured clinical variables can support earlier risk interpretation without pretending to automate diagnosis. With 918 observations and 11 predictors, I compared performance across the main validation metrics, framed the model as analytical support for triage, and made the limits explicit so the result stays useful, cautious and clinically interpretable.',
-        cluster: 'models',
-        meta: [
-          { label: 'Scope', title: 'Clinical data', text: 'Age, symptoms, blood pressure, cholesterol, ECG, angina and ST slope.' },
-          { label: 'Method', title: 'Responsible ML', text: 'Validation, ROC-AUC, F1-score, confusion matrix and interpretation.' },
-          { label: 'Decision value', title: 'Triage', text: 'Supports prioritization with clinical caution and ethical limits.' },
-        ],
-        metaLine: 'Machine Learning · Clinical Risk · Scikit-learn · Responsible ML',
-        actions: [
-          { label: 'Open panel', href: '/dashboards/heart-disease-risk-prediction/' },
-          { label: 'Open repository', href: 'https://github.com/luandarod/heart-disease-risk-prediction', external: true },
         ],
       },
       {
@@ -653,30 +657,14 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
     projects: [
       {
         number: '01',
-        metric: '381 alimentos catalogados',
-        title: 'Pode Comer?',
-        summary: 'Um app bilíngue ao vivo que responde uma pergunta estreita e de alto risco: esse alimento específico é seguro para quem tem determinada alergia ou intolerância? Em vez de regras rígidas por categoria, cada item liga sua leitura de risco a uma fonte graduada e verificada por DOI, cobrindo 13 perfis de alergia e intolerância, de alérgenos com risco de anafilaxia até lactose e FODMAP. Roda como um PWA rápido e instalável que as pessoas usam de verdade no corredor do mercado.',
-        cluster: 'health',
-        meta: [
-          { label: 'Escopo', title: 'Consulta de segurança alimentar', text: '381 alimentos e preparações, 675 sinônimos de busca e 13 perfis de alergia/intolerância, em português e inglês.' },
-          { label: 'Método', title: 'React + pipeline de evidências', text: 'PWA em TypeScript/React com bibliografia verificada por DOI e um processo de governança de dados que adiciona ou atualiza risco sem alterar leituras existentes silenciosamente.' },
-          { label: 'Valor decisório', title: 'Segurança no dia a dia', text: 'Ajuda quem tem alergia ou intolerância a decidir em segundos se um alimento específico é seguro, com a evidência a um clique.' },
-        ],
-        metaLine: 'Health Tech · Segurança Alimentar · Baseado em Evidências · PT/EN',
-        actions: [
-          { label: 'Abrir app', href: 'https://podecomer.app.br', external: true },
-        ],
-      },
-      {
-        number: '02',
-        metric: '53% fora do prazo legal',
+        metric: `${N.pt.fila.pctRecente} dos tratados fora do prazo`,
         title: 'A Fila que o Brasil Realmente Mede',
-        summary: 'O painel nacional de filas do SUS foi prometido em 2025, depois para o fim de 2026, e não saiu. Mas uma fila o país mede caso a caso desde 2013, porque uma lei obrigou: a do câncer. A Lei 12.732 dá 60 dias entre o diagnóstico e o início do tratamento. Este painel acompanha esse prazo em todos os municípios e encontra duas coisas que nenhum painel oficial mostra. A proporção de pacientes tratados fora do prazo caiu para 38% em 2019 e voltou a subir até 53%. E a demora é pior no câncer inicial: quem está em estádio I e II, com mais chance de cura, espera mais do que quem está em estádio IV.',
+        summary: `O painel nacional de filas do SUS foi prometido em 2025, depois para o fim de 2026, e não saiu. Mas uma fila o país mede caso a caso desde 2013, porque uma lei obrigou: a do câncer. A Lei 12.732 dá 60 dias entre o laudo patológico e o início do tratamento. Este painel acompanha esse prazo em todos os municípios e encontra duas coisas que nenhum painel oficial mostra. Entre quem chegou a ser tratado, a proporção que começou fora do prazo caiu para ${N.pt.fila.pctMelhor} em ${N.pt.fila.anoMelhor} e voltou a subir até ${N.pt.fila.pctRecente} em ${N.pt.fila.anoRecente}. E a demora é pior no câncer inicial: quem está em estádio I e II, com mais chance de cura, espera mais do que quem está em estádio IV.`,
         cluster: 'health',
         meta: [
-          { label: 'Escopo', title: '13 anos, todos os municípios', text: '5.603 municípios e 446 regiões de saúde, por residência do paciente, a partir do Painel-Oncologia do DATASUS.' },
+          { label: 'Escopo', title: '13 anos, todos os municípios', text: `${N.pt.fila.municipios} municípios e ${N.pt.fila.regioes} regiões de saúde, por residência do paciente, a partir do Painel-Oncologia do DATASUS.` },
           { label: 'Achado', title: 'A espera inverte com a gravidade', text: 'Casos iniciais passam do prazo com muito mais frequência que avançados, então a detecção precoce está sendo gasta na espera.' },
-          { label: 'Honestidade', title: 'O que falta, contado', text: '2.445.631 casos não têm registro de tratamento; toda proporção é calculada sobre quem foi tratado, e o buraco aparece na página.' },
+          { label: 'Honestidade', title: 'O que falta, contado', text: `${N.pt.fila.semRegistro} casos (${N.pt.fila.pctSemRegistro}) não têm registro de tratamento, então o número publicado cobre só quem foi tratado. Para todos os diagnosticados, a parcela fora do prazo fica entre ${N.pt.fila.piso} e ${N.pt.fila.teto}, e a página diz isso.` },
         ],
         metaLine: 'Saúde pública · Tempo de espera · Oncologia · Política de saúde',
         actions: [
@@ -685,8 +673,8 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '03',
-        metric: '5.570 municípios',
+        number: '02',
+        metric: `${N.pt.atlas.municipios} municípios`,
         title: 'Atlas de Lacunas Vacinais do Sarampo',
         summary: 'O Brasil segue sem circulação endêmica de sarampo, mas a proteção coletiva se decide município a município. Este atlas faz a triagem de oito anos de cobertura de tríplice viral em todos os municípios brasileiros e ordena onde a lacuna até a meta de 95% se acumulou. O achado que organiza o painel: a primeira dose caiu e se recuperou em parte, enquanto a segunda, que é a que fecha a suscetibilidade, não se recuperou. Uma camada à parte sinaliza registro implausível em vez de ranqueá-lo às cegas, porque tratar falha de registro como lacuna de cobertura produz a lista de prioridade errada.',
         cluster: 'health',
@@ -699,6 +687,22 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         actions: [
           { label: 'Abrir atlas', href: '/dashboards/atlas-vacinacao-sarampo-brasil/' },
           { label: 'Abrir repositório', href: 'https://github.com/luandarod/atlas-vacinacao-sarampo-brasil', external: true },
+        ],
+      },
+      {
+        number: '03',
+        metric: '381 alimentos catalogados',
+        title: 'Pode Comer?',
+        summary: 'Um app bilíngue ao vivo que responde uma pergunta estreita e de alto risco: esse alimento específico é seguro para quem tem determinada alergia ou intolerância? Em vez de regras rígidas por categoria, cada item liga sua leitura de risco a uma fonte graduada e verificada por DOI, cobrindo 13 perfis de alergia e intolerância, de alérgenos com risco de anafilaxia até lactose e FODMAP. Roda como um PWA rápido e instalável que as pessoas usam de verdade no corredor do mercado.',
+        cluster: 'health',
+        meta: [
+          { label: 'Escopo', title: 'Consulta de segurança alimentar', text: '381 alimentos e preparações, 675 sinônimos de busca e 13 perfis de alergia/intolerância, em português e inglês.' },
+          { label: 'Método', title: 'React + pipeline de evidências', text: 'PWA em TypeScript/React com bibliografia verificada por DOI e um processo de governança de dados que adiciona ou atualiza risco sem alterar leituras existentes silenciosamente.' },
+          { label: 'Valor decisório', title: 'Segurança no dia a dia', text: 'Ajuda quem tem alergia ou intolerância a decidir em segundos se um alimento específico é seguro, com a evidência a um clique.' },
+        ],
+        metaLine: 'Health Tech · Segurança Alimentar · Baseado em Evidências · PT/EN',
+        actions: [
+          { label: 'Abrir app', href: 'https://podecomer.app.br', external: true },
         ],
       },
       {
@@ -720,6 +724,23 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
       },
       {
         number: '05',
+        metric: '918 observações',
+        title: 'Predição de Risco de Doença Cardíaca',
+        summary: 'Este modelo mostra como variáveis clínicas estruturadas podem apoiar interpretação precoce de risco sem fingir automatizar diagnóstico. Com 918 observações e 11 preditores, comparei desempenho nas principais métricas de validação, enquadrei o modelo como suporte analítico para triagem e deixei os limites explícitos para que o resultado permaneça útil, cauteloso e clinicamente interpretável.',
+        cluster: 'models',
+        meta: [
+          { label: 'Escopo', title: 'Dados clínicos', text: 'Idade, sintomas, pressão arterial, colesterol, ECG, angina e inclinação de ST.' },
+          { label: 'Método', title: 'ML responsável', text: 'Validação, ROC-AUC, F1-score, matriz de confusão e interpretação.' },
+          { label: 'Valor decisório', title: 'Triagem', text: 'Apoia priorização com cautela clínica e limites éticos.' },
+        ],
+        metaLine: 'Machine Learning · Clinical Risk · Scikit-learn · Responsible ML',
+        actions: [
+          { label: 'Abrir painel', href: '/dashboards/heart-disease-risk-prediction/' },
+          { label: 'Abrir repositório', href: 'https://github.com/luandarod/heart-disease-risk-prediction', external: true },
+        ],
+      },
+      {
+        number: '06',
         metric: 'Camada de workforce planning',
         title: 'Workforce & Labor Market Intelligence',
         summary: 'Este projeto transforma sinais dispersos de workforce em uma leitura acionável sobre pressão de retenção, tensão de mercado e risco de contratação. Estruturei dados internos de pessoas com contexto externo, lógica de KPI e filtros interativos para que o produto final ajude equipes a identificar onde custo, risco de saída e escassez de talento se concentram, em vez de ler métricas de RH de forma isolada.',
@@ -736,7 +757,7 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         ],
       },
       {
-        number: '06',
+        number: '07',
         metric: 'Lakehouse + app',
         title: 'Crypto Market Intelligence Lakehouse',
         summary: 'Esta plataforma transforma sinais de mercado cripto em um produto analítico que destaca quais ativos e narrativas merecem atenção. Estruturei dados públicos de spot, derivativos e on-chain em um fluxo bronze-silver-gold orientado a Databricks, e depois publiquei tanto uma camada de case study quanto um app interativo separado a partir do mesmo output curado.',
@@ -750,23 +771,6 @@ export const homeContent: Record<'en' | 'pt', HomeContent> = {
         actions: [
           { label: 'Abrir painel', href: 'https://crypto-market-intelligence-lakehous.vercel.app/?lang=pt-BR', external: true },
           { label: 'Abrir repositório', href: 'https://github.com/luandarod/crypto-market-intelligence-lakehouse', external: true },
-        ],
-      },
-      {
-        number: '07',
-        metric: '918 observações',
-        title: 'Predição de Risco de Doença Cardíaca',
-        summary: 'Este modelo mostra como variáveis clínicas estruturadas podem apoiar interpretação precoce de risco sem fingir automatizar diagnóstico. Com 918 observações e 11 preditores, comparei desempenho nas principais métricas de validação, enquadrei o modelo como suporte analítico para triagem e deixei os limites explícitos para que o resultado permaneça útil, cauteloso e clinicamente interpretável.',
-        cluster: 'models',
-        meta: [
-          { label: 'Escopo', title: 'Dados clínicos', text: 'Idade, sintomas, pressão arterial, colesterol, ECG, angina e inclinação de ST.' },
-          { label: 'Método', title: 'ML responsável', text: 'Validação, ROC-AUC, F1-score, matriz de confusão e interpretação.' },
-          { label: 'Valor decisório', title: 'Triagem', text: 'Apoia priorização com cautela clínica e limites éticos.' },
-        ],
-        metaLine: 'Machine Learning · Clinical Risk · Scikit-learn · Responsible ML',
-        actions: [
-          { label: 'Abrir painel', href: '/dashboards/heart-disease-risk-prediction/' },
-          { label: 'Abrir repositório', href: 'https://github.com/luandarod/heart-disease-risk-prediction', external: true },
         ],
       },
       {
