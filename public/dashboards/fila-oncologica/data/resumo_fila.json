@@ -155,19 +155,9 @@
       "total": 127634,
       "pct_acima_60": 50.16,
       "pct_sem_informacao": 0.0
-    },
-    {
-      "rotulo": "Sem informação de tratamento",
-      "ate_30": 0,
-      "de_31_a_60": 0,
-      "mais_de_60": 0,
-      "sem_informacao": 2445631,
-      "tratados": 0,
-      "total": 2445631,
-      "pct_acima_60": null,
-      "pct_sem_informacao": 100.0
     }
   ],
+  "por_ano_tratamento_sem_registro": 2445631,
   "por_estadiamento": [
     {
       "rotulo": "0",
@@ -337,19 +327,9 @@
       "total": 28662,
       "pct_acima_60": 67.13,
       "pct_sem_informacao": 0.0
-    },
-    {
-      "rotulo": "Sem informação de tratamento",
-      "ate_30": 0,
-      "de_31_a_60": 0,
-      "mais_de_60": 0,
-      "sem_informacao": 2445631,
-      "tratados": 0,
-      "total": 2445631,
-      "pct_acima_60": null,
-      "pct_sem_informacao": 100.0
     }
   ],
+  "por_modalidade_sem_registro": 2445631,
   "por_faixa_etaria": [
     {
       "rotulo": "0 a 19 anos",
@@ -517,10 +497,21 @@
       "pct_sem_informacao": 0.0
     }
   ],
+  "cobertura": {
+    "diagnosticados": 5692435,
+    "tratados": 3246804,
+    "sem_registro": 2445631,
+    "pct_sem_registro": 43.0,
+    "pct_acima_60_entre_tratados": 44.2,
+    "piso_sobre_diagnosticados": 25.2,
+    "teto_sobre_diagnosticados": 68.2
+  },
   "municipal_registros": 76914,
   "municipal_unidades": 5603,
   "municipal_ano_referencia": "2023",
   "municipal_com_volume": 1779,
+  "municipal_fora_do_piso": 3780,
+  "municipal_pct_casos_cobertos": 85.5,
   "municipal_mediana_pct_acima_60": 40.54,
   "municipal_piores": [
     {
@@ -633,6 +624,8 @@
   "regiao_saude_unidades": 446,
   "regiao_saude_ano_referencia": "2023",
   "regiao_saude_com_volume": 434,
+  "regiao_saude_fora_do_piso": 12,
+  "regiao_saude_pct_casos_cobertos": 100.0,
   "regiao_saude_mediana_pct_acima_60": 42.22,
   "regiao_saude_piores": [
     {

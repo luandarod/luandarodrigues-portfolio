@@ -48,6 +48,19 @@ def comparar(antes: dict, agora: dict) -> list[str]:
                 f"{linha['rotulo']}: casos tratados caíram de "
                 f"{velho['tratados']:,} para {linha['tratados']:,}")
 
+    ca, cb = antes.get("cobertura") or {}, agora.get("cobertura") or {}
+    if ca and not cb:
+        problemas.append("o bloco de cobertura desapareceu")
+    for campo in ("pct_sem_registro", "piso_sobre_diagnosticados",
+                  "teto_sobre_diagnosticados", "pct_acima_60_entre_tratados"):
+        a, b = ca.get(campo), cb.get(campo)
+        if a is not None and b is not None and abs(b - a) > TOLERANCIA_PP:
+            problemas.append(f"cobertura.{campo} saltou de {a}% para {b}%")
+
+    pa, pb = antes.get("municipal_pct_casos_cobertos"), agora.get("municipal_pct_casos_cobertos")
+    if pa is not None and pb is not None and abs(pb - pa) > TOLERANCIA_PP:
+        problemas.append(f"casos cobertos pelo piso de volume saltaram de {pa}% para {pb}%")
+
     sumidos = {l["rotulo"] for l in antes.get("por_estadiamento", [])} - \
               {l["rotulo"] for l in agora.get("por_estadiamento", [])}
     if sumidos:

@@ -71,15 +71,19 @@
 <section id="metodo">
   <div class="glass panel">
     <h2>Método e limites</h2>
+    <p class="lead">O que o número mede, para onde ele erra, e como refazer a conta.</p>
     <div class="two">
       <div>
-        <p style="margin-top:0"><strong>A medida.</strong> O Painel-Oncologia classifica cada caso em até 30 dias, 31 a 60 dias, mais de 60, ou sem informação de tratamento. A proporção aqui é sempre casos acima de 60 dias sobre casos tratados. O recorte geográfico é o município de residência.</p>
-        <p><strong>Volume mínimo.</strong> Município com poucos casos produz proporção instável: dois pacientes mudam dez pontos. A fila só inclui unidades com pelo menos 30 casos tratados no ano de referência, e o número de casos aparece ao lado da proporção.</p>
+        <p style="margin-top:0"><strong>O relógio começa tarde.</strong> A Lei 12.732/2012 conta 60 dias a partir do dia em que o diagnóstico é firmado em laudo patológico, e considera iniciado o tratamento com cirurgia, radioterapia ou quimioterapia. Então o que esta página mede é a última etapa do percurso. A espera anterior, do primeiro sintoma à consulta, da consulta à biópsia e da biópsia ao laudo, costuma ser a mais longa e não tem medida nacional caso a caso. Um município pode aparecer bem aqui e demorar meses para chegar ao diagnóstico.</p>
+        <p><strong>O denominador exclui quem não foi tratado.</strong> <span id="m-cob"></span> Esse grupo não é homogêneo: inclui quem não tem indicação de tratamento, prevista na Portaria 876/2013, quem tratou na rede privada, quem morreu antes e quem simplesmente não teve o registro fechado. Como não dá para separá-los, o honesto é dar os extremos em vez de um número só. <span id="m-limites"></span> O valor publicado responde a uma pergunta mais estreita: entre quem chegou a ser tratado, quantos começaram fora do prazo.</p>
+        <p><strong>Volume mínimo, e o que ele custa.</strong> Município com poucos casos produz proporção instável: dois pacientes mudam dez pontos. A fila só inclui unidades com pelo menos 30 casos tratados no ano de referência. <span id="m-piso"></span> O número de casos aparece sempre ao lado da proporção, para você julgar cada linha.</p>
       </div>
       <div>
-        <p style="margin-top:0"><strong>O que isto não é.</strong> Não é a fila do SUS inteira. É a única fila com medida nacional por caso, e vale para oncologia. Consultas, exames e cirurgias eletivas não têm equivalente público, que é exatamente a lacuna que o painel nacional prometido deveria cobrir.</p>
-        <p><strong>Anos recentes.</strong> O painel recebe registro com atraso, então os últimos anos ainda sobem. O ano de referência da fila geográfica é escolhido pelo volume, não pela data.</p>
-        <p><strong>Reprodutibilidade.</strong> Extração, regras e exportação rodam sozinhas uma vez por mês, direto do TabNet.</p>
+        <p style="margin-top:0"><strong>São dois anos diferentes.</strong> Vale saber antes de comparar as duas seções. A série nacional é por <em>ano do tratamento</em>: cada caso entra no ano em que começou a tratar. A tabela geográfica é por <em>ano do diagnóstico</em>: cada caso entra no ano em que o laudo saiu, mesmo que o tratamento tenha vindo depois. Por isso o mesmo ano não bate entre as duas, e a proporção sem registro só aparece na segunda, já que quem nunca tratou não tem ano de tratamento.</p>
+        <p><strong>Residência, não atendimento.</strong> O recorte é o município onde o paciente mora. A demora, porém, é produzida onde o tratamento acontece. Cidade pequena sem serviço de oncologia costuma exibir o desempenho do centro que a atende, não o seu próprio. A camada de região de saúde existe para isso: ela agrupa município e referência na mesma linha.</p>
+        <p><strong>Estadiamento parcial.</strong> <span id="m-estadio"></span> O resto vem como "não se aplica" ou "ignorado" e fica fora do gráfico por não ser estádio. Ler aquela seção como se cobrisse todos os casos superestima o que se sabe.</p>
+        <p><strong>Anos recentes sobem.</strong> O registro chega com atraso, então os anos mais novos ainda crescem e não estão fechados. O ano de referência da fila geográfica é escolhido por volume, não por ser o mais recente.</p>
+        <p><strong>Refazer a conta.</strong> Fonte: TabNet/DATASUS, Painel-Oncologia, base <code>PAINEL_ONCOLOGIABR</code>, linha "Tempo Tratamento". Extração, regras e exportação rodam sozinhas uma vez por mês, com teste antes e comparação com a execução anterior depois. O código está em <a href="https://github.com/luandarod/luandarodrigues-portfolio/tree/main/pipelines/fila-oncologia">pipelines/fila-oncologia</a>.</p>
       </div>
     </div>
   </div>
@@ -110,7 +114,7 @@ function barras(alvo, itens, cor) {
   const resumo = await fetch(REMOTO + "resumo_fila.json").then(r => r.json());
   const serie = resumo.por_ano_tratamento.filter(l => /^\d{4}$/.test(l.rotulo));
   const ult = serie[serie.length - 1], penult = serie[serie.length - 2];
-  const semInfo = resumo.por_ano_tratamento.find(l => l.sem_informacao > 0) || {sem_informacao: 0};
+  const cob = resumo.cobertura || {};
   const tratadosTotal = serie.reduce((s, l) => s + l.tratados, 0);
 
   document.getElementById("fonte").innerHTML =
@@ -203,12 +207,26 @@ function barras(alvo, itens, cor) {
   document.getElementById("porRegiao").addEventListener("change", render);
   render();
 
+  // --- números da caixa de método, para não haver número escrito à mão ---
+  const estConhecido = resumo.por_estadiamento
+        .filter(l => /^[0-4]$/.test(l.rotulo)).reduce((a, l) => a + l.tratados, 0);
+  const estTotal = resumo.por_estadiamento.reduce((a, l) => a + l.tratados, 0);
+  const texto = {
+    "m-cob": `Dos ${fmt(cob.diagnosticados)} casos diagnosticados desde 2013, ${pct(cob.pct_sem_registro)} nunca aparecem com tratamento registrado, e toda proporção desta página é calculada sem eles.`,
+    "m-limites": `Se nenhuma dessas pessoas tiver começado no prazo, a parcela dos diagnosticados que passou dos 60 dias chega a ${pct(cob.teto_sobre_diagnosticados)}; se todas tiverem começado no prazo, fica em ${pct(cob.piso_sobre_diagnosticados)}. A verdade está nesse intervalo, e o painel publica ${pct(cob.pct_acima_60_entre_tratados)}.`,
+    "m-piso": `Em ${resumo.municipal_ano_referencia} isso mantém ${fmt(resumo.municipal_com_volume)} municípios, com ${pct(resumo.municipal_pct_casos_cobertos)} dos casos tratados, e deixa ${fmt(resumo.municipal_fora_do_piso)} municípios de fora, com os ${pct(100 - resumo.municipal_pct_casos_cobertos)} restantes. A camada de região de saúde não perde ninguém: todas as ${fmt(resumo.regiao_saude_com_volume)} regiões passam no piso.`,
+    "m-estadio": `O gráfico por estádio cobre ${pct(100 * estConhecido / estTotal)} dos casos tratados.`,
+  };
+  for (const [id, t] of Object.entries(texto)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t;
+  }
+
   // --- buraco de registro ---
-  const totalPainel = tratadosTotal + semInfo.sem_informacao;
   document.getElementById("figs-buraco").innerHTML = [
-    [fmt(semInfo.sem_informacao), "casos no painel sem nenhum registro de tratamento"],
-    [pct(100 * semInfo.sem_informacao / totalPainel), "do que o painel registra desde 2013"],
-    [fmt(tratadosTotal), "casos com tratamento registrado, a base de toda proporção desta página"],
+    [fmt(cob.sem_registro), "casos no painel sem nenhum registro de tratamento"],
+    [pct(cob.pct_sem_registro), "do que o painel registra desde 2013"],
+    [fmt(cob.tratados), "casos com tratamento registrado, a base de toda proporção desta página"],
   ].map(([n, l]) => `<div class="glass fig"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
 })();
 </script>

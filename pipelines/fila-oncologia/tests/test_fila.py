@@ -20,6 +20,7 @@ from construir_fila import inteiro, ler, metricas, separar_codigo  # noqa: E402
 from tabnet import MOTORES, Consulta, LeitorDeFormulario  # noqa: E402
 
 AMOSTRAS = Path(__file__).parent / "amostras"
+RAIZ = PIPELINE.parent.parent
 CANONICO = ("https://raw.githubusercontent.com/luandarod/"
             "atlas-vacinacao-sarampo-brasil/main/scripts/tabnet.py")
 
@@ -146,3 +147,41 @@ class TestConferirRegressao(unittest.TestCase):
     def test_pega_estadiamento_que_sumiu(self):
         agora = dict(self.antes, por_estadiamento=[{"rotulo": "1"}])
         self.assertTrue(any("sumiram" in p for p in self.comparar(self.antes, agora)))
+
+
+class TestCobertura(unittest.TestCase):
+    """Os limites publicados na caixa de método."""
+
+    def setUp(self):
+        from construir_fila import cobertura
+        self.cobertura = cobertura
+        self.serie = [{"tratados": 60, "mais_de_60": 30},
+                      {"tratados": 40, "mais_de_60": 10}]
+
+    def test_limites_cercam_o_publicado(self):
+        c = self.cobertura(self.serie, sem_registro=100)
+        # 40 acima de 60, entre 100 tratados e 200 diagnosticados
+        self.assertEqual(c["pct_acima_60_entre_tratados"], 40.0)
+        self.assertEqual(c["piso_sobre_diagnosticados"], 20.0)
+        self.assertEqual(c["teto_sobre_diagnosticados"], 70.0)
+        self.assertLessEqual(c["piso_sobre_diagnosticados"], c["pct_acima_60_entre_tratados"])
+        self.assertGreaterEqual(c["teto_sobre_diagnosticados"], c["pct_acima_60_entre_tratados"])
+
+    def test_sem_buraco_os_limites_se_encontram(self):
+        c = self.cobertura(self.serie, sem_registro=0)
+        self.assertEqual(c["piso_sobre_diagnosticados"], c["teto_sobre_diagnosticados"])
+        self.assertEqual(c["pct_sem_registro"], 0.0)
+
+    def test_serie_vazia_nao_inventa_conta(self):
+        self.assertEqual(self.cobertura([], sem_registro=10), {})
+
+
+class TestSemRegistroForaDaSerie(unittest.TestCase):
+    def test_nao_vira_ano(self):
+        """A linha 'Sem informação de tratamento' não pode virar um período."""
+        import json
+        resumo = json.loads((RAIZ / "public/dashboards/fila-oncologica/data/resumo_fila.json")
+                            .read_text(encoding="utf-8"))
+        rotulos = [l["rotulo"] for l in resumo["por_ano_tratamento"]]
+        self.assertTrue(all(r.isdigit() and len(r) == 4 for r in rotulos), rotulos)
+        self.assertGreater(resumo["cobertura"]["sem_registro"], 0)

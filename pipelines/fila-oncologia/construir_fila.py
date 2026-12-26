@@ -95,6 +95,31 @@ def metricas(v: dict[str, int]) -> dict:
     }
 
 
+def cobertura(serie: list[dict], sem_registro: int) -> dict:
+    """O que o percentual publicado cobre, e entre que limites fica a verdade.
+
+    O percentual é sempre sobre casos tratados. Quem nunca aparece como tratado
+    fica fora dele, e esse grupo é grande. Não dá para dizer o que aconteceu com
+    essas pessoas: há quem não tenha indicação de tratamento (a Portaria 876/2013
+    prevê isso), quem tenha tratado fora do SUS, e quem simplesmente não foi
+    registrado. Então em vez de um número só, os dois extremos aritméticos.
+    """
+    tratados = sum(l["tratados"] for l in serie)
+    acima = sum(l["mais_de_60"] for l in serie)
+    diagnosticados = tratados + sem_registro
+    if not diagnosticados or not tratados:
+        return {}
+    return {
+        "diagnosticados": diagnosticados,
+        "tratados": tratados,
+        "sem_registro": sem_registro,
+        "pct_sem_registro": round(100 * sem_registro / diagnosticados, 1),
+        "pct_acima_60_entre_tratados": round(100 * acima / tratados, 1),
+        "piso_sobre_diagnosticados": round(100 * acima / diagnosticados, 1),
+        "teto_sobre_diagnosticados": round(100 * (acima + sem_registro) / diagnosticados, 1),
+    }
+
+
 def separar_codigo(rotulo: str) -> tuple[str, str]:
     m = re.match(r"^(\d{4,6})\s+(.*)$", rotulo)
     return (m.group(1), m.group(2)) if m else ("", rotulo)
@@ -111,7 +136,18 @@ def construir(entrada: Path, saida: Path) -> dict:
         if not arquivo.exists():
             continue
         _, linhas = ler(arquivo)
-        resumo[nome] = [{"rotulo": r, **metricas(v)} for r, v in linhas]
+        # "Sem informação de tratamento" vem como se fosse mais um ano, ou mais
+        # um estádio. Não é: é o conjunto de casos que nunca entrou em nenhuma
+        # dessas categorias. Deixar na série faria o painel desenhá-lo como
+        # período, então ele sai e vira um bloco próprio.
+        serie = [(r, v) for r, v in linhas if r != SEMINFO]
+        fora = [(r, v) for r, v in linhas if r == SEMINFO]
+        resumo[nome] = [{"rotulo": r, **metricas(v)} for r, v in serie]
+        if fora:
+            resumo[f"{nome}_sem_registro"] = metricas(fora[0][1])["sem_informacao"]
+
+    resumo["cobertura"] = cobertura(resumo.get("por_ano_tratamento", []),
+                                    resumo.get("por_ano_tratamento_sem_registro", 0))
 
     # --- geografia, ano a ano ---
     for nivel, rotulo_col in (("municipal", "municipio"), ("regiao_saude", "regiao_saude")):
@@ -144,6 +180,15 @@ def construir(entrada: Path, saida: Path) -> dict:
         elegiveis.sort(key=lambda r: -(r["pct_acima_60"] or 0))
         resumo[f"{nivel}_ano_referencia"] = ultimo
         resumo[f"{nivel}_com_volume"] = len(elegiveis)
+
+        # O piso de volume esconde municípios. Dizer quantos não basta: o que
+        # importa é quanta fila fica de fora junto com eles.
+        do_ano = [r for r in registros if r["ano_diagnostico"] == ultimo]
+        tratados_ano = sum(r["tratados"] for r in do_ano)
+        if tratados_ano:
+            resumo[f"{nivel}_fora_do_piso"] = len([r for r in do_ano if r["tratados"] > 0]) - len(elegiveis)
+            resumo[f"{nivel}_pct_casos_cobertos"] = round(
+                100 * sum(r["tratados"] for r in elegiveis) / tratados_ano, 1)
         if elegiveis:
             resumo[f"{nivel}_mediana_pct_acima_60"] = round(
                 st.median([r["pct_acima_60"] for r in elegiveis]), 2)
