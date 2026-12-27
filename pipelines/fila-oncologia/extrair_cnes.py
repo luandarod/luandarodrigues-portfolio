@@ -22,7 +22,7 @@ from tabnet import Consulta, ErroDoTabnet, descobrir_esquema  # noqa: E402
 CNES = ("tabcgi", "cnes/cnv/habbr.def")
 
 # Medidas possíveis; o nome muda entre bases e o erro do TabNet lista as opções.
-MEDIDAS = ("Estabelecimentos", "Qtd. Estabelecimentos", "Quantidade")
+MEDIDAS = ("Qtde Estabelec. Habilitados", "Estabelecimentos")
 
 
 def extrair(destino: Path) -> int:
