@@ -1,4 +1,4 @@
-name: Sondar o CNES
+name: Sondar e extrair o CNES
 
 on:
   workflow_dispatch:
@@ -15,13 +15,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: python pipelines/fila-oncologia/sondar_cnes.py
+      - run: python pipelines/fila-oncologia/extrair_cnes.py
 
       - name: Guardar o catálogo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pipelines/fila-oncologia/bruto/cnes_campos.json
+          git add pipelines/fila-oncologia/bruto/cnes_*
           git diff --cached --quiet && exit 0
-          git commit -m "Catálogo de campos do CNES"
+          git commit -m "Dados do CNES: catálogo e habilitações por região"
           git pull --rebase origin main
           git push
