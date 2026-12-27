@@ -20,10 +20,15 @@ from tabnet import Consulta, ErroDoTabnet, descobrir_esquema  # noqa: E402
 
 # O CNES roda no motor clássico (deftohtm/tabcgi), não no do Painel-Oncologia.
 # Equipamentos tem arquivo próprio; se o nome tiver mudado, a sonda diz.
+# Nomes lidos do próprio portal do DATASUS, não adivinhados: o seletor de
+# abrangência monta o endereço com estes prefixos.
+#   equipobr  equipamentos (não tem radioterapia)
+#   habbr     habilitações, onde ficam UNACON e CACON
+#   servc2br  serviço/classificação de março de 2008 em diante
 CANDIDATOS = [
+    ("tabcgi", "cnes/cnv/habbr.def"),
+    ("tabcgi", "cnes/cnv/servc2br.def"),
     ("tabcgi", "cnes/cnv/equipobr.def"),
-    ("tabcgi", "cnes/cnv/equipauxbr.def"),
-    ("tabcgi", "cnes/cnv/equipo2br.def"),
 ]
 
 
@@ -108,19 +113,22 @@ def catalogar(motor: str, arquivo: str, esquema: str) -> dict:
 def main() -> int:
     esquema = descobrir_esquema()
     print(f"falando com o TabNet por {esquema}", flush=True)
+    catalogos = {}
     for motor, arquivo in CANDIDATOS:
-        if not sondar(motor, arquivo, esquema):
-            continue
-        catalogo = catalogar(motor, arquivo, esquema)
-        destino = Path(__file__).parent / "bruto" / "cnes_campos.json"
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(json.dumps(catalogo, ensure_ascii=False, indent=2),
-                           encoding="utf-8")
-        print(f"\ncatálogo salvo em {destino.name}: "
-              f"{len(catalogo['selecoes'])} campos de seleção", flush=True)
-        return 0
-    print("\nnenhum dos arquivos candidatos abriu; o CNES mudou de caminho", flush=True)
-    return 1
+        try:
+            catalogos[arquivo] = catalogar(motor, arquivo, esquema)
+            print(f"  catalogado: {arquivo}", flush=True)
+        except Exception as e:
+            print(f"  {arquivo} não abriu: {e}", flush=True)
+    if not catalogos:
+        print("\nnenhum dos arquivos candidatos abriu; o CNES mudou de caminho", flush=True)
+        return 1
+    destino = Path(__file__).parent / "bruto" / "cnes_campos.json"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(json.dumps(catalogos, ensure_ascii=False, indent=2),
+                       encoding="utf-8")
+    print(f"\ncatálogo de {len(catalogos)} arquivos salvo em {destino.name}", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
