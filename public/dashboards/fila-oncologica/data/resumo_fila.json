@@ -1239,6 +1239,120 @@
       "pct_acima_60": 60.58
     }
   ],
+  "regiao_tratamento_registros": 3831,
+  "regiao_tratamento_unidades": 386,
+  "regiao_tratamento_ano_referencia": "2023",
+  "regiao_tratamento_com_volume": 187,
+  "regiao_tratamento_fora_do_piso": 128,
+  "regiao_tratamento_pct_casos_cobertos": 99.8,
+  "regiao_tratamento_mediana_pct_acima_60": 41.12,
+  "regiao_tratamento_piores": [
+    {
+      "codigo": "35012",
+      "regiao_saude": "Franco da Rocha",
+      "uf": "SP",
+      "tratados": 89,
+      "pct_acima_60": 96.63
+    },
+    {
+      "codigo": "29010",
+      "regiao_saude": "Irecê",
+      "uf": "BA",
+      "tratados": 30,
+      "pct_acima_60": 93.33
+    },
+    {
+      "codigo": "35141",
+      "regiao_saude": "Baixa Mogiana",
+      "uf": "SP",
+      "tratados": 432,
+      "pct_acima_60": 87.5
+    },
+    {
+      "codigo": "29002",
+      "regiao_saude": "Barreiras",
+      "uf": "BA",
+      "tratados": 103,
+      "pct_acima_60": 80.58
+    },
+    {
+      "codigo": "35142",
+      "regiao_saude": "Mantiqueira",
+      "uf": "SP",
+      "tratados": 475,
+      "pct_acima_60": 67.58
+    },
+    {
+      "codigo": "21008",
+      "regiao_saude": "Imperatriz",
+      "uf": "MA",
+      "tratados": 782,
+      "pct_acima_60": 67.52
+    },
+    {
+      "codigo": "29012",
+      "regiao_saude": "Itabuna",
+      "uf": "BA",
+      "tratados": 813,
+      "pct_acima_60": 64.94
+    },
+    {
+      "codigo": "33002",
+      "regiao_saude": "Baixada Litorânea",
+      "uf": "RJ",
+      "tratados": 1115,
+      "pct_acima_60": 64.75
+    },
+    {
+      "codigo": "33008",
+      "regiao_saude": "Norte",
+      "uf": "RJ",
+      "tratados": 1552,
+      "pct_acima_60": 63.27
+    },
+    {
+      "codigo": "35173",
+      "regiao_saude": "Litoral Norte",
+      "uf": "SP",
+      "tratados": 408,
+      "pct_acima_60": 63.24
+    },
+    {
+      "codigo": "26002",
+      "regiao_saude": "VI Região de Saúde",
+      "uf": "PE",
+      "tratados": 300,
+      "pct_acima_60": 62.33
+    },
+    {
+      "codigo": "29028",
+      "regiao_saude": "Vitória da Conquista",
+      "uf": "BA",
+      "tratados": 1431,
+      "pct_acima_60": 61.98
+    },
+    {
+      "codigo": "17006",
+      "regiao_saude": "Capim Dourado",
+      "uf": "TO",
+      "tratados": 911,
+      "pct_acima_60": 61.91
+    },
+    {
+      "codigo": "27007",
+      "regiao_saude": "7ª Região de Saúde",
+      "uf": "AL",
+      "tratados": 967,
+      "pct_acima_60": 60.81
+    },
+    {
+      "codigo": "33006",
+      "regiao_saude": "Metropolitana II",
+      "uf": "RJ",
+      "tratados": 1491,
+      "pct_acima_60": 60.36
+    }
+  ],
   "capacidade": {
     "ano": "2023",
     "regioes": 434,
@@ -1265,5 +1379,226 @@
     ],
     "correlacao": -0.089,
     "competencia": "Nov/2026"
+  },
+  "fluxo": {
+    "ano": "2023",
+    "regioes": 434,
+    "dependentes": 273,
+    "autossuficientes": 104,
+    "quartis": [
+      {
+        "rotulo": "Q1 trata quase nada do que diagnostica",
+        "regioes": 108,
+        "autossuficiencia_mediana": 0.0,
+        "mediana_acima_60": 45.7,
+        "tratados": 23354
+      },
+      {
+        "rotulo": "Q2",
+        "regioes": 109,
+        "autossuficiencia_mediana": 0.01,
+        "mediana_acima_60": 42.5,
+        "tratados": 36449
+      },
+      {
+        "rotulo": "Q3",
+        "regioes": 108,
+        "autossuficiencia_mediana": 0.45,
+        "mediana_acima_60": 41.7,
+        "tratados": 87406
+      },
+      {
+        "rotulo": "Q4 trata o que diagnostica, ou mais",
+        "regioes": 109,
+        "autossuficiencia_mediana": 1.36,
+        "mediana_acima_60": 40.4,
+        "tratados": 185857
+      }
+    ],
+    "correlacao": -0.14,
+    "mais_dependentes": [
+      {
+        "codigo": "11003",
+        "regiao": "Central",
+        "uf": "RO",
+        "tratados_da_regiao": 415,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 49.88
+      },
+      {
+        "codigo": "11005",
+        "regiao": "Zona da Mata",
+        "uf": "RO",
+        "tratados_da_regiao": 192,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 43.23
+      },
+      {
+        "codigo": "11006",
+        "regiao": "Cone Sul",
+        "uf": "RO",
+        "tratados_da_regiao": 180,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 41.67
+      },
+      {
+        "codigo": "11007",
+        "regiao": "Vale do Guaporé",
+        "uf": "RO",
+        "tratados_da_regiao": 45,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 48.89
+      },
+      {
+        "codigo": "12001",
+        "regiao": "Alto Acre",
+        "uf": "AC",
+        "tratados_da_regiao": 59,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 61.02
+      },
+      {
+        "codigo": "12003",
+        "regiao": "Juruá e Tarauacá/Envira",
+        "uf": "AC",
+        "tratados_da_regiao": 129,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 52.71
+      },
+      {
+        "codigo": "13002",
+        "regiao": "Rio Negro e Solimões",
+        "uf": "AM",
+        "tratados_da_regiao": 101,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 54.46
+      },
+      {
+        "codigo": "13003",
+        "regiao": "Rio Madeira",
+        "uf": "AM",
+        "tratados_da_regiao": 64,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 42.19
+      },
+      {
+        "codigo": "13004",
+        "regiao": "Médio Amazonas",
+        "uf": "AM",
+        "tratados_da_regiao": 73,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 60.27
+      },
+      {
+        "codigo": "13005",
+        "regiao": "Baixo Amazonas",
+        "uf": "AM",
+        "tratados_da_regiao": 55,
+        "tratados_na_regiao": 0,
+        "autossuficiencia": 0.0,
+        "pct_acima_60": 52.73
+      }
+    ],
+    "polos": [
+      {
+        "codigo": "35051",
+        "regiao": "Norte - Barretos",
+        "uf": "SP",
+        "tratados_da_regiao": 1058,
+        "tratados_na_regiao": 5825,
+        "autossuficiencia": 5.506,
+        "pct_acima_60": 40.64
+      },
+      {
+        "codigo": "31045",
+        "regiao": "Muriaé",
+        "uf": "MG",
+        "tratados_da_regiao": 489,
+        "tratados_na_regiao": 2630,
+        "autossuficiencia": 5.378,
+        "pct_acima_60": 40.49
+      },
+      {
+        "codigo": "31012",
+        "regiao": "Varginha",
+        "uf": "MG",
+        "tratados_da_regiao": 516,
+        "tratados_na_regiao": 1808,
+        "autossuficiencia": 3.504,
+        "pct_acima_60": 40.31
+      },
+      {
+        "codigo": "31084",
+        "regiao": "Montes Claros",
+        "uf": "MG",
+        "tratados_da_regiao": 978,
+        "tratados_na_regiao": 3273,
+        "autossuficiencia": 3.347,
+        "pct_acima_60": 42.54
+      },
+      {
+        "codigo": "35064",
+        "regiao": "Jaú",
+        "uf": "SP",
+        "tratados_da_regiao": 1255,
+        "tratados_na_regiao": 4070,
+        "autossuficiencia": 3.243,
+        "pct_acima_60": 31.24
+      },
+      {
+        "codigo": "41010",
+        "regiao": "10ª RS Cascavel",
+        "uf": "PR",
+        "tratados_da_regiao": 2446,
+        "tratados_na_regiao": 7524,
+        "autossuficiencia": 3.076,
+        "pct_acima_60": 17.54
+      },
+      {
+        "codigo": "35153",
+        "regiao": "Jales",
+        "uf": "SP",
+        "tratados_da_regiao": 392,
+        "tratados_na_regiao": 1108,
+        "autossuficiencia": 2.827,
+        "pct_acima_60": 38.27
+      },
+      {
+        "codigo": "31086",
+        "regiao": "Divinópolis",
+        "uf": "MG",
+        "tratados_da_regiao": 878,
+        "tratados_na_regiao": 2427,
+        "autossuficiencia": 2.764,
+        "pct_acima_60": 42.71
+      },
+      {
+        "codigo": "28001",
+        "regiao": "Aracaju",
+        "uf": "SE",
+        "tratados_da_regiao": 1312,
+        "tratados_na_regiao": 3595,
+        "autossuficiencia": 2.74,
+        "pct_acima_60": 36.51
+      },
+      {
+        "codigo": "11002",
+        "regiao": "Café",
+        "uf": "RO",
+        "tratados_da_regiao": 280,
+        "tratados_na_regiao": 652,
+        "autossuficiencia": 2.329,
+        "pct_acima_60": 36.79
+      }
+    ]
   }
 }

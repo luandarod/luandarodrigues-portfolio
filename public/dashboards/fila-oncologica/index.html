@@ -112,6 +112,18 @@
 
 
 
+<section id="fluxo">
+  <div class="glass panel">
+    <h2>Dois terços das regiões não tratam o próprio câncer</h2>
+    <p class="lead">O teste de capacidade falhou porque residência não é onde se trata. Então o passo seguinte é medir a travessia. O painel registra a região de quem mora e a região de quem trata, e a razão entre as duas diz quanto cada lugar resolve em casa. Abaixo de 1, a região manda gente para fora.</p>
+    <div class="figs" id="figs-fluxo" style="margin-bottom:20px"></div>
+    <div class="scroll"><table id="tbl-fluxo"></table></div>
+    <p class="note" id="nota-fluxo"></p>
+    <p style="margin-top:18px">Desta vez o sinal aparece, e na direção prevista: quanto menos a região trata do que diagnostica, mais seus moradores esperam. Mas é um gradiente pequeno, de cerca de cinco pontos entre os extremos, contra quase cinquenta pontos de distância entre os serviços. Somando com o teste do CNES, que não achou nada, a leitura é esta: onde a pessoa mora explica pouco da espera; em que serviço ela cai explica muito.</p>
+    <p>Uma ressalva que vale para tudo nesta seção: isto é fluxo líquido, não origem e destino. Uma região pode exportar e importar ao mesmo tempo, e o TabNet não devolve a matriz entre regiões de saúde. Dá para dizer quem depende de fora, não para onde cada um vai.</p>
+  </div>
+</section>
+
 <section id="capacidade">
   <div class="glass panel">
     <h2>O teste que não deu o resultado esperado</h2>
@@ -139,6 +151,7 @@
         <p><strong>São dois anos diferentes.</strong> Vale saber antes de comparar as duas seções. A série nacional é por <em>ano do tratamento</em>: cada caso entra no ano em que começou a tratar. A tabela geográfica é por <em>ano do diagnóstico</em>: cada caso entra no ano em que o laudo saiu, mesmo que o tratamento tenha vindo depois. Por isso o mesmo ano não bate entre as duas, e a proporção sem registro só aparece na segunda, já que quem nunca tratou não tem ano de tratamento.</p>
         <p><strong>Residência, não atendimento.</strong> O recorte é o município onde o paciente mora. A demora, porém, é produzida onde o tratamento acontece. Cidade pequena sem serviço de oncologia costuma exibir o desempenho do centro que a atende, não o seu próprio. A camada de região de saúde existe para isso: ela agrupa município e referência na mesma linha.</p>
         <p><strong>Quatro diagnósticos, uma lei.</strong> <span id="m-escopo"></span></p>
+        <p><strong>Fluxo é líquido, não origem-destino.</strong> A razão entre tratados na região e tratados da região diz se um lugar depende de fora, não para onde manda. O TabNet cruza duas variáveis por consulta e não devolve a matriz entre regiões de saúde, então a pergunta "para onde vai o paciente de Rondônia" continua sem resposta aqui.</p>
         <p><strong>Capacidade local foi testada e não explicou.</strong> Cruzar habilitação de radioterapia do CNES com a espera na mesma região de saúde dá correlação de -0,09, que é ruído. Isso não refuta a importância da capacidade instalada; refuta o uso da região de residência como medida dela, porque o paciente atravessa região para tratar. A página publica o teste mesmo sem resultado, porque esconder teste que não confirmou é o jeito mais fácil de parecer mais certo do que se é.</p>
         <p><strong>Estádio e modalidade podem ser o mesmo achado.</strong> O painel cruza duas variáveis por consulta, então não dá para ver tempo por estádio dentro de cada modalidade. Como estádio inicial de mama e de próstata vai muito para radioterapia, parte da espera maior nos estádios I e II pode ser a espera da radioterapia aparecendo outra vez. As duas seções podem estar medindo uma coisa só, e esta página não consegue separá-las.</p>
         <p><strong>Estadiamento parcial.</strong> <span id="m-estadio"></span> O resto vem como "não se aplica" ou "ignorado" e fica fora do gráfico por não ser estádio. Ler aquela seção como se cobrisse todos os casos superestima o que se sabe.</p>
@@ -378,6 +391,32 @@ function barras(alvo, itens, cor) {
       `A distância entre os extremos é de duas ordens de grandeza, dentro do mesmo sistema e da mesma lei. ` +
       `Nenhuma linha desta tabela foi ajustada por composição de casos, e a composição é o que mais explica a diferença: ` +
       `o painel não devolve modalidade por estabelecimento numa consulta só, então o ajuste não é possível com esta fonte.`;
+  })();
+
+  // --- fluxo entre regiões ---
+  (function () {
+    const fl = resumo.fluxo;
+    if (!fl || !fl.quartis) return;
+    document.getElementById("figs-fluxo").innerHTML = [
+      ["bad", fmt(fl.dependentes), `das ${fmt(fl.regioes)} regiões tratam menos da metade do que diagnosticam`],
+      ["", fmt(fl.autossuficientes), "tratam tudo o que diagnosticam, ou mais, recebendo gente de fora"],
+      ["bad", dec1(fl.quartis[0].mediana_acima_60 - fl.quartis[fl.quartis.length-1].mediana_acima_60),
+       "pontos separam a espera de quem não trata em casa da de quem trata"],
+    ].map(([c, n, l]) => `<div class="glass fig ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    tabela(document.getElementById("tbl-fluxo"), [
+      {rotulo: `Regiões de saúde em ${fl.ano}, por quanto tratam em casa`, get: r => r.rotulo},
+      {rotulo: "Regiões", num: true, get: r => fmt(r.regioes)},
+      {rotulo: "Tratados na região por tratado da região", num: true,
+       get: r => dec1(r.autossuficiencia_mediana)},
+      {rotulo: "Mediana acima de 60 dias", num: true, get: r => pct(r.mediana_acima_60)},
+    ], fl.quartis);
+    const polo = fl.polos && fl.polos[0];
+    document.getElementById("nota-fluxo").textContent =
+      `Razão entre casos tratados na região e casos tratados de moradores da região, no ano de ${fl.ano}. ` +
+      `A correlação com a proporção fora do prazo é ${fl.correlacao.toLocaleString("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3})}: ` +
+      `existe, é na direção esperada e é fraca. ` +
+      `Metade das regiões trata praticamente nada em casa, por isso os dois primeiros quartis quase não se distinguem. ` +
+      (polo ? `No outro extremo estão os polos de referência: ${polo.regiao} (${polo.uf}) trata ${dec1(polo.autossuficiencia)} vezes o que diagnostica.` : "");
   })();
 
   // --- capacidade instalada ---

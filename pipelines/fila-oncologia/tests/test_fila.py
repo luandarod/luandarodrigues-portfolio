@@ -328,3 +328,41 @@ class TestCapacidade(unittest.TestCase):
         with self.assertRaises(SystemExit) as ctx:
             capacidade(self.cnes, self.registros(60), "2023")
         self.assertIn("radioterapia", str(ctx.exception))
+
+
+class TestFluxo(unittest.TestCase):
+    """A travessia entre região de residência e região de tratamento."""
+
+    def residencia(self, n=80):
+        return [{"codigo": f"{1000+i}", "regiao_saude": f"R{i}", "uf": "XX",
+                 "ano_diagnostico": "2023", "tratados": 200,
+                 "pct_acima_60": 40.0 + (i % 10)} for i in range(n)]
+
+    def tratamento(self, n=80):
+        # metade não trata ninguém em casa; a outra metade trata o dobro
+        return [{"codigo": f"{1000+i}", "ano_diagnostico": "2023",
+                 "tratados": 0 if i % 2 else 400} for i in range(n)]
+
+    def test_razao_e_classificacao(self):
+        from construir_fila import fluxo
+        f = fluxo(self.residencia(), self.tratamento(), "2023")
+        self.assertEqual(f["regioes"], 80)
+        self.assertEqual(f["dependentes"], 40)       # os que tratam zero
+        self.assertEqual(f["autossuficientes"], 40)  # os que tratam o dobro
+        self.assertEqual(len(f["quartis"]), 4)
+
+    def test_poucas_regioes_nao_viram_conclusao(self):
+        from construir_fila import fluxo
+        self.assertEqual(fluxo(self.residencia(10), self.tratamento(10), "2023"), {})
+
+    def test_ano_diferente_nao_entra(self):
+        from construir_fila import fluxo
+        self.assertEqual(fluxo(self.residencia(), self.tratamento(), "2099"), {})
+
+    def test_polos_vem_ordenados_por_autossuficiencia(self):
+        from construir_fila import fluxo
+        f = fluxo(self.residencia(), self.tratamento(), "2023")
+        self.assertGreaterEqual(f["polos"][0]["autossuficiencia"],
+                                f["polos"][-1]["autossuficiencia"])
+        self.assertLessEqual(f["mais_dependentes"][0]["autossuficiencia"],
+                             f["mais_dependentes"][-1]["autossuficiencia"])

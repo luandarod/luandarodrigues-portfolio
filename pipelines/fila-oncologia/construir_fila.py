@@ -288,6 +288,75 @@ def capacidade(caminho_cnes: Path, registros: list[dict], ano: str) -> dict:
     }
 
 
+def fluxo(residencia: list[dict], tratamento: list[dict], ano: str) -> dict:
+    """Quanto cada região trata do que ela própria diagnostica.
+
+    O teste de capacidade do CNES não explicou a espera, e a razão provável era
+    que residência não é onde se trata. Isto mede a travessia: a razão entre
+    casos tratados NA região e casos tratados DA região. Abaixo de 1, a região
+    manda gente para fora.
+
+    É fluxo líquido, não origem-destino. Uma região pode exportar e importar ao
+    mesmo tempo, e o TabNet não devolve a matriz entre regiões de saúde. Então
+    dá para dizer quem depende de fora, não para dizer para onde cada um vai.
+    """
+    de_casa = {r["codigo"]: r for r in residencia
+               if r["ano_diagnostico"] == ano and r["tratados"] >= MINIMO_CASOS}
+    aqui = {r["codigo"]: r["tratados"] for r in tratamento
+            if r["ano_diagnostico"] == ano}
+    if len(de_casa) < 50:
+        return {}
+
+    regioes = []
+    for codigo, r in de_casa.items():
+        if r["pct_acima_60"] is None:
+            continue
+        regioes.append({
+            "codigo": codigo,
+            "regiao": r.get("regiao_saude") or codigo,
+            "uf": r.get("uf"),
+            "tratados_da_regiao": r["tratados"],
+            "tratados_na_regiao": aqui.get(codigo, 0),
+            "autossuficiencia": round(aqui.get(codigo, 0) / r["tratados"], 3),
+            "pct_acima_60": r["pct_acima_60"],
+        })
+    if not regioes:
+        return {}
+
+    regioes.sort(key=lambda x: x["autossuficiencia"])
+    n = len(regioes)
+    quartis = []
+    for i, rotulo in enumerate(("Q1 trata quase nada do que diagnostica", "Q2", "Q3",
+                                "Q4 trata o que diagnostica, ou mais")):
+        g = regioes[i * n // 4:(i + 1) * n // 4] if i < 3 else regioes[3 * n // 4:]
+        if not g:
+            continue
+        quartis.append({
+            "rotulo": rotulo,
+            "regioes": len(g),
+            "autossuficiencia_mediana": round(st.median(x["autossuficiencia"] for x in g), 2),
+            "mediana_acima_60": round(st.median(x["pct_acima_60"] for x in g), 1),
+            "tratados": sum(x["tratados_da_regiao"] for x in g),
+        })
+
+    xs = [x["autossuficiencia"] for x in regioes]
+    ys = [x["pct_acima_60"] for x in regioes]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sx = math.sqrt(sum((x - mx) ** 2 for x in xs))
+    sy = math.sqrt(sum((y - my) ** 2 for y in ys))
+    return {
+        "ano": ano,
+        "regioes": n,
+        "dependentes": sum(1 for x in regioes if x["autossuficiencia"] < 0.5),
+        "autossuficientes": sum(1 for x in regioes if x["autossuficiencia"] >= 1),
+        "quartis": quartis,
+        "correlacao": round(sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sx * sy), 3)
+                      if sx and sy else None,
+        "mais_dependentes": regioes[:10],
+        "polos": sorted(regioes, key=lambda x: -x["autossuficiencia"])[:10],
+    }
+
+
 def escopo_da_lei(diagnosticos: list[dict]) -> dict:
     """Separa o que a Lei 12.732 cobre do que ela não cobre.
 
@@ -398,7 +467,9 @@ def construir(entrada: Path, saida: Path) -> dict:
 
     # --- geografia, ano a ano ---
     registros_regiao: list[dict] = []
-    for nivel, rotulo_col in (("municipal", "municipio"), ("regiao_saude", "regiao_saude")):
+    registros_tratamento: list[dict] = []
+    for nivel, rotulo_col in (("municipal", "municipio"), ("regiao_saude", "regiao_saude"),
+                              ("regiao_tratamento", "regiao_saude")):
         registros = []
         for arquivo in sorted(entrada.glob(f"{nivel}_*.csv")):
             ano = arquivo.stem.rsplit("_", 1)[1]
@@ -418,6 +489,8 @@ def construir(entrada: Path, saida: Path) -> dict:
             w.writerows(registros)
         if nivel == "regiao_saude":
             registros_regiao = registros
+        if nivel == "regiao_tratamento":
+            registros_tratamento = registros
         resumo[f"{nivel}_registros"] = len(registros)
         resumo[f"{nivel}_unidades"] = len({r["codigo"] for r in registros})
 
@@ -454,6 +527,11 @@ def construir(entrada: Path, saida: Path) -> dict:
         competencia = entrada / "cnes_competencia.txt"
         if competencia.exists() and resumo.get("capacidade"):
             resumo["capacidade"]["competencia"] = competencia.read_text(encoding="utf-8").strip()
+
+    # --- fluxo: quem trata o que diagnostica e quem manda para fora ---
+    if registros_regiao and registros_tratamento and resumo.get("regiao_saude_ano_referencia"):
+        resumo["fluxo"] = fluxo(registros_regiao, registros_tratamento,
+                                resumo["regiao_saude_ano_referencia"])
 
     (saida / "resumo_fila.json").write_text(
         json.dumps(resumo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

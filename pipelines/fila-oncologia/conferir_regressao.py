@@ -87,6 +87,20 @@ def comparar(antes: dict, agora: dict) -> list[str]:
                 f"intervalo {linha['ano']}: publicado saltou de "
                 f"{velho['publicado']}% para {linha['publicado']}%")
 
+    fa, fb = antes.get("fluxo") or {}, agora.get("fluxo") or {}
+    if fa and not fb:
+        problemas.append("o bloco de fluxo desapareceu")
+    if fa.get("dependentes") and fb.get("dependentes") is not None:
+        if abs(fb["dependentes"] - fa["dependentes"]) > fa["dependentes"] * 0.3:
+            problemas.append(
+                f"fluxo: regiões dependentes foram de {fa['dependentes']} para {fb['dependentes']}")
+    for i, q in enumerate(fa.get("quartis", [])):
+        atual = fb.get("quartis", [])
+        if i < len(atual) and abs(atual[i]["mediana_acima_60"] - q["mediana_acima_60"]) > TOLERANCIA_PP:
+            problemas.append(
+                f"fluxo/{q['rotulo']}: mediana saltou de "
+                f"{q['mediana_acima_60']}% para {atual[i]['mediana_acima_60']}%")
+
     ka, kb = antes.get("capacidade") or {}, agora.get("capacidade") or {}
     if ka and not kb:
         problemas.append("o teste de capacidade desapareceu")
