@@ -1,6 +1,6 @@
 {
   "fonte": "TabNet/DATASUS — Painel-Oncologia (Lei 12.732/2012)",
-  "extraido_em": "2026-12-26",
+  "extraido_em": "2026-12-27",
   "por_ano_tratamento": [
     {
       "rotulo": "2013",
@@ -1238,5 +1238,32 @@
       "tratados": 208,
       "pct_acima_60": 60.58
     }
-  ]
+  ],
+  "capacidade": {
+    "ano": "2023",
+    "regioes": 434,
+    "com_radioterapia": 127,
+    "grupos": [
+      {
+        "rotulo": "Nenhuma habilitação de oncologia",
+        "regioes": 251,
+        "mediana": 43.5,
+        "tratados": 76392
+      },
+      {
+        "rotulo": "Oncologia sem radioterapia",
+        "regioes": 56,
+        "mediana": 41.6,
+        "tratados": 35573
+      },
+      {
+        "rotulo": "Com radioterapia",
+        "regioes": 127,
+        "mediana": 40.5,
+        "tratados": 221101
+      }
+    ],
+    "correlacao": -0.089,
+    "competencia": "Nov/2026"
+  }
 }

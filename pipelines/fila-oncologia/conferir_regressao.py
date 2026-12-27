@@ -87,6 +87,21 @@ def comparar(antes: dict, agora: dict) -> list[str]:
                 f"intervalo {linha['ano']}: publicado saltou de "
                 f"{velho['publicado']}% para {linha['publicado']}%")
 
+    ka, kb = antes.get("capacidade") or {}, agora.get("capacidade") or {}
+    if ka and not kb:
+        problemas.append("o teste de capacidade desapareceu")
+    if ka.get("correlacao") is not None and kb.get("correlacao") is not None:
+        if abs(kb["correlacao"] - ka["correlacao"]) > 0.3:
+            problemas.append(
+                f"capacidade: a correlação saltou de {ka['correlacao']} para {kb['correlacao']}")
+    for i, g_antes in enumerate(ka.get("grupos", [])):
+        g_agora = (kb.get("grupos") or [None] * (i + 1))[i] if i < len(kb.get("grupos", [])) else None
+        if g_agora and g_antes.get("mediana") is not None and g_agora.get("mediana") is not None:
+            if abs(g_agora["mediana"] - g_antes["mediana"]) > TOLERANCIA_PP:
+                problemas.append(
+                    f"capacidade/{g_antes['rotulo']}: mediana saltou de "
+                    f"{g_antes['mediana']}% para {g_agora['mediana']}%")
+
     ea, eb = antes.get("escopo_da_lei") or {}, agora.get("escopo_da_lei") or {}
     if ea and not eb:
         problemas.append("o recorte da Lei 12.732 desapareceu")

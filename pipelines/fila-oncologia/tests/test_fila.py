@@ -282,3 +282,49 @@ class TestServicos(unittest.TestCase):
         self.assertEqual(sv["minimo_casos"], MINIMO_SERVICO)
         self.assertEqual(sv["piores"][0]["servico"], "LENTO")
         self.assertEqual(sv["piores"][0]["codigo"], "111")
+
+
+class TestCapacidade(unittest.TestCase):
+    """O teste de capacidade instalada, inclusive quando ele não confirma nada."""
+
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.TemporaryDirectory()
+        self.cnes = Path(self.dir.name) / "cnes.csv"
+        self.cnes.write_text(
+            "titulo\n"
+            "Região;.1704-SERV. ISOLADO DE RADIOTERAPIA;.1706-UNACON;.1714-HOSPITAL GERAL;"
+            "a;b;c;d;e;f;g\n"
+            "11001 Com radio;2;1;0;0;0;0;0;0;0;0\n"
+            "11002 Só unacon;0;1;0;0;0;0;0;0;0;0\n"
+            "11003 Nada;0;0;0;0;0;0;0;0;0;0\n",
+            encoding="utf-8")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def registros(self, n=60):
+        return [{"codigo": ["11001", "11002", "11003"][i % 3], "ano_diagnostico": "2023",
+                 "tratados": 500, "pct_acima_60": 40.0 + i % 5} for i in range(n)]
+
+    def test_poucas_regioes_nao_viram_conclusao(self):
+        from construir_fila import capacidade
+        self.assertEqual(capacidade(self.cnes, self.registros(9), "2023"), {})
+
+    def test_agrupa_por_habilitacao(self):
+        from construir_fila import capacidade
+        c = capacidade(self.cnes, self.registros(60), "2023")
+        self.assertEqual(c["regioes"], 60)
+        self.assertEqual([g["rotulo"] for g in c["grupos"]],
+                         ["Nenhuma habilitação de oncologia",
+                          "Oncologia sem radioterapia", "Com radioterapia"])
+        self.assertIsNotNone(c["correlacao"])
+
+    def test_codificacao_mudada_interrompe(self):
+        from construir_fila import capacidade
+        self.cnes.write_text(
+            "titulo\nRegião;.9999-OUTRA COISA;b;c;d;e;f;g;h;i;j;k\n11001 X;1;0;0;0;0;0;0;0;0;0;0\n",
+            encoding="utf-8")
+        with self.assertRaises(SystemExit) as ctx:
+            capacidade(self.cnes, self.registros(60), "2023")
+        self.assertIn("radioterapia", str(ctx.exception))

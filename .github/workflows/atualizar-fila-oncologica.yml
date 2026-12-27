@@ -29,6 +29,9 @@ jobs:
           python -m pytest pipelines -q
 
       - run: python pipelines/fila-oncologia/extrair_oncologia.py
+      - name: Capacidade instalada, do CNES
+        run: python pipelines/fila-oncologia/extrair_cnes.py
+
       - run: python pipelines/fila-oncologia/construir_fila.py
 
       - name: Comparar com a execução anterior

@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import re
 import statistics as st
 import sys
@@ -205,6 +206,88 @@ def intervalo_por_ano(serie: list[dict]) -> list[dict]:
     return saida
 
 
+# Habilitações do CNES que implicam radioterapia própria.
+HABILITACOES_RADIO = ("1701", "1702", "1703", "1704", "1707", "1712", "1713")
+# Todas as habilitações de oncologia, com ou sem radioterapia.
+HABILITACOES_ONCO = tuple(f"17{n:02d}" for n in range(1, 15))
+
+
+def capacidade(caminho_cnes: Path, registros: list[dict], ano: str) -> dict:
+    """Testa se ter serviço de radioterapia por perto encurta a espera.
+
+    A hipótese é a leitura natural do corte por modalidade: radioterapia é
+    lenta porque o equipamento é escasso e concentrado, logo região sem
+    serviço deveria esperar mais. O teste é direto, e o resultado não
+    confirma. Fica publicado assim: a página mostra o teste, não só os
+    achados que deram certo.
+    """
+    import csv as _csv
+    import io as _io
+
+    linhas = list(_csv.reader(_io.StringIO(caminho_cnes.read_text(encoding="utf-8")),
+                              delimiter=";"))
+    inicio = next((i for i, l in enumerate(linhas) if len(l) > 10), None)
+    if inicio is None:
+        return {}
+    cabecalho = [c.strip() for c in linhas[inicio]]
+    col = lambda codigos: [i for i, c in enumerate(cabecalho)
+                           if any(re.search(rf"\b{k}\b", c) for k in codigos)]
+    i_radio, i_onco = col(HABILITACOES_RADIO), col(HABILITACOES_ONCO)
+    if not i_radio:
+        raise SystemExit(
+            "cnes_habilitacao_regiao.csv: não achei as colunas de habilitação de "
+            f"radioterapia {HABILITACOES_RADIO}. O CNES mudou a codificação.")
+
+    por_regiao = {}
+    for l in linhas[inicio + 1:]:
+        if not l or not l[0].strip() or l[0].lower().startswith("total"):
+            continue
+        m = re.match(r"(\d+)", l[0].strip())
+        if not m:
+            continue
+        por_regiao[m.group(1)] = (
+            sum(inteiro(l[i]) for i in i_radio if i < len(l)),
+            sum(inteiro(l[i]) for i in i_onco if i < len(l)))
+
+    casado = []
+    for r in registros:
+        if r["ano_diagnostico"] != ano or r["tratados"] < MINIMO_CASOS:
+            continue
+        par = por_regiao.get(str(r["codigo"]))
+        if par is None or r["pct_acima_60"] is None:
+            continue
+        casado.append({"pct": r["pct_acima_60"], "tratados": r["tratados"],
+                       "radio": par[0], "onco": par[1]})
+    if len(casado) < 50:
+        return {}
+
+    def grupo(rotulo, filtro):
+        g = [c for c in casado if filtro(c)]
+        return {"rotulo": rotulo, "regioes": len(g),
+                "mediana": round(st.median([c["pct"] for c in g]), 1) if g else None,
+                "tratados": sum(c["tratados"] for c in g)}
+
+    xs = [1000 * c["radio"] / c["tratados"] for c in casado]
+    ys = [c["pct"] for c in casado]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sx = math.sqrt(sum((x - mx) ** 2 for x in xs))
+    sy = math.sqrt(sum((y - my) ** 2 for y in ys))
+    r_pearson = (sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sx * sy)
+                 if sx and sy else None)
+
+    return {
+        "ano": ano,
+        "regioes": len(casado),
+        "com_radioterapia": sum(1 for c in casado if c["radio"] > 0),
+        "grupos": [
+            grupo("Nenhuma habilitação de oncologia", lambda c: c["onco"] == 0),
+            grupo("Oncologia sem radioterapia", lambda c: c["onco"] > 0 and c["radio"] == 0),
+            grupo("Com radioterapia", lambda c: c["radio"] > 0),
+        ],
+        "correlacao": round(r_pearson, 3) if r_pearson is not None else None,
+    }
+
+
 def escopo_da_lei(diagnosticos: list[dict]) -> dict:
     """Separa o que a Lei 12.732 cobre do que ela não cobre.
 
@@ -314,6 +397,7 @@ def construir(entrada: Path, saida: Path) -> dict:
         resumo["servicos"] = servicos(ler(estab)[1])
 
     # --- geografia, ano a ano ---
+    registros_regiao: list[dict] = []
     for nivel, rotulo_col in (("municipal", "municipio"), ("regiao_saude", "regiao_saude")):
         registros = []
         for arquivo in sorted(entrada.glob(f"{nivel}_*.csv")):
@@ -332,6 +416,8 @@ def construir(entrada: Path, saida: Path) -> dict:
             w = csv.DictWriter(fh, fieldnames=list(registros[0]))
             w.writeheader()
             w.writerows(registros)
+        if nivel == "regiao_saude":
+            registros_regiao = registros
         resumo[f"{nivel}_registros"] = len(registros)
         resumo[f"{nivel}_unidades"] = len({r["codigo"] for r in registros})
 
@@ -359,6 +445,15 @@ def construir(entrada: Path, saida: Path) -> dict:
             resumo[f"{nivel}_piores"] = [
                 {k: r[k] for k in ("codigo", rotulo_col, "uf", "tratados", "pct_acima_60")}
                 for r in elegiveis[:15]]
+
+    # --- capacidade instalada, contra a espera, na mesma região ---
+    cnes = entrada / "cnes_habilitacao_regiao.csv"
+    if cnes.exists() and registros_regiao and resumo.get("regiao_saude_ano_referencia"):
+        resumo["capacidade"] = capacidade(
+            cnes, registros_regiao, resumo["regiao_saude_ano_referencia"])
+        competencia = entrada / "cnes_competencia.txt"
+        if competencia.exists() and resumo.get("capacidade"):
+            resumo["capacidade"]["competencia"] = competencia.read_text(encoding="utf-8").strip()
 
     (saida / "resumo_fila.json").write_text(
         json.dumps(resumo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -112,6 +112,17 @@
 
 
 
+<section id="capacidade">
+  <div class="glass panel">
+    <h2>O teste que não deu o resultado esperado</h2>
+    <p class="lead">A leitura natural do corte por modalidade é que radioterapia demora porque o serviço é escasso e concentrado. Se for isso, região sem serviço de radioterapia deveria esperar mais. Dá para testar: o CNES publica quais estabelecimentos estão habilitados em oncologia e quais têm radioterapia própria, na mesma região de saúde que a tabela acima usa. O teste foi feito e a hipótese não se confirma.</p>
+    <div class="scroll"><table id="tbl-capacidade"></table></div>
+    <p class="note" id="nota-capacidade"></p>
+    <p style="margin-top:18px">A explicação mais provável é que a região onde a pessoa mora não é onde ela trata. Radioterapia é serviço de referência: quem está numa região sem o serviço atravessa para outra, e por isso a capacidade local não mede a exposição de ninguém. É a mesma limitação que aparece na tabela geográfica, agora medida em vez de suposta. Para testar capacidade de verdade seria preciso o fluxo de deslocamento entre região de residência e região de tratamento, que esta fonte não entrega.</p>
+    <p>Fica como está: radioterapia é mais lenta, isso está medido. Que a lentidão venha de falta de equipamento perto do paciente é uma hipótese que este dado não sustenta.</p>
+  </div>
+</section>
+
 <section id="metodo">
   <div class="glass panel">
     <h2>Método e limites</h2>
@@ -128,6 +139,7 @@
         <p><strong>São dois anos diferentes.</strong> Vale saber antes de comparar as duas seções. A série nacional é por <em>ano do tratamento</em>: cada caso entra no ano em que começou a tratar. A tabela geográfica é por <em>ano do diagnóstico</em>: cada caso entra no ano em que o laudo saiu, mesmo que o tratamento tenha vindo depois. Por isso o mesmo ano não bate entre as duas, e a proporção sem registro só aparece na segunda, já que quem nunca tratou não tem ano de tratamento.</p>
         <p><strong>Residência, não atendimento.</strong> O recorte é o município onde o paciente mora. A demora, porém, é produzida onde o tratamento acontece. Cidade pequena sem serviço de oncologia costuma exibir o desempenho do centro que a atende, não o seu próprio. A camada de região de saúde existe para isso: ela agrupa município e referência na mesma linha.</p>
         <p><strong>Quatro diagnósticos, uma lei.</strong> <span id="m-escopo"></span></p>
+        <p><strong>Capacidade local foi testada e não explicou.</strong> Cruzar habilitação de radioterapia do CNES com a espera na mesma região de saúde dá correlação de -0,09, que é ruído. Isso não refuta a importância da capacidade instalada; refuta o uso da região de residência como medida dela, porque o paciente atravessa região para tratar. A página publica o teste mesmo sem resultado, porque esconder teste que não confirmou é o jeito mais fácil de parecer mais certo do que se é.</p>
         <p><strong>Estádio e modalidade podem ser o mesmo achado.</strong> O painel cruza duas variáveis por consulta, então não dá para ver tempo por estádio dentro de cada modalidade. Como estádio inicial de mama e de próstata vai muito para radioterapia, parte da espera maior nos estádios I e II pode ser a espera da radioterapia aparecendo outra vez. As duas seções podem estar medindo uma coisa só, e esta página não consegue separá-las.</p>
         <p><strong>Estadiamento parcial.</strong> <span id="m-estadio"></span> O resto vem como "não se aplica" ou "ignorado" e fica fora do gráfico por não ser estádio. Ler aquela seção como se cobrisse todos os casos superestima o que se sabe.</p>
         <p><strong>Anos recentes sobem.</strong> O registro chega com atraso, então os anos mais novos ainda crescem e não estão fechados. O ano de referência da fila geográfica é escolhido por volume, não por ser o mais recente.</p>
@@ -366,6 +378,27 @@ function barras(alvo, itens, cor) {
       `A distância entre os extremos é de duas ordens de grandeza, dentro do mesmo sistema e da mesma lei. ` +
       `Nenhuma linha desta tabela foi ajustada por composição de casos, e a composição é o que mais explica a diferença: ` +
       `o painel não devolve modalidade por estabelecimento numa consulta só, então o ajuste não é possível com esta fonte.`;
+  })();
+
+  // --- capacidade instalada ---
+  (function () {
+    const cap = resumo.capacidade;
+    if (!cap || !cap.grupos) return;
+    tabela(document.getElementById("tbl-capacidade"), [
+      {rotulo: `Região de saúde em ${cap.ano}`, get: r => r.rotulo},
+      {rotulo: "Regiões", num: true, get: r => fmt(r.regioes)},
+      {rotulo: "Casos tratados", num: true, get: r => fmt(r.tratados)},
+      {rotulo: "Mediana acima de 60 dias", num: true, get: r => pct(r.mediana)},
+    ], cap.grupos);
+    const a = cap.grupos[0].mediana, z = cap.grupos[cap.grupos.length - 1].mediana;
+    document.getElementById("nota-capacidade").textContent =
+      `Entre as ${fmt(cap.regioes)} regiões com volume para medir, ${fmt(cap.com_radioterapia)} têm serviço de ` +
+      `radioterapia habilitado. A diferença entre não ter nenhuma habilitação de oncologia e ter radioterapia ` +
+      `própria é de ${dec1(a - z)} pontos, contra quase cinquenta pontos de distância entre os serviços da seção ` +
+      `anterior. A correlação entre serviços por mil casos tratados e proporção fora do prazo é ` +
+      `${cap.correlacao.toLocaleString("pt-BR", {minimumFractionDigits: 3, maximumFractionDigits: 3})}, ` +
+      `ou seja, praticamente nenhuma. ` +
+      `Habilitações do CNES na competência de ${cap.competencia || "referência"}; espera do ano de ${cap.ano}.`;
   })();
 
   // --- números da caixa de método, para não haver número escrito à mão ---
