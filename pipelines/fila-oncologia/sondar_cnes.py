@@ -41,6 +41,11 @@ def sondar(motor: str, arquivo: str, esquema: str) -> bool:
     except Exception as e:
         print(f"  período indefinido: {e}", flush=True)
 
+    try:
+        print(f"  competência mais recente: {c.periodos_disponiveis()[0]}", flush=True)
+    except Exception as e:
+        print(f"  competências indefinidas: {e}", flush=True)
+
     for eixo in ("Linha", "Coluna"):
         opcoes = c.form.selects.get(eixo, [])
         print(f"\n  opções de {eixo} ({len(opcoes)}):", flush=True)
@@ -48,8 +53,12 @@ def sondar(motor: str, arquivo: str, esquema: str) -> bool:
             print(f"      {texto.strip()!r}", flush=True)
 
     print("\n  campos de seleção:", flush=True)
+    try:
+        periodo = c.campo_periodo
+    except ErroDoTabnet:
+        periodo = None
     for campo, opcoes in sorted(c.form.selects.items()):
-        if not campo.startswith("S") or campo == c.campo_periodo:
+        if not campo.startswith("S") or campo == periodo:
             continue
         rotulo = campo[1:].replace("_", " ")
         # Só interessa o campo que separa tipo de equipamento; município tem
