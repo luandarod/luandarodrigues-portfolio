@@ -52,6 +52,11 @@ COLUNA_DE = {"por_tempo_detalhado": "Tempo Tratamento (detalhado)"}
 CORTES_GEOGRAFICOS = {
     "municipal": "Município da residência",
     "regiao_saude": "Região de Saude - residência",
+    # O mesmo recorte pelo lado de quem trata. A diferença entre os dois é o
+    # fluxo: região que trata muito menos do que diagnostica manda seus
+    # pacientes para fora, e é essa travessia, não a capacidade local, que o
+    # teste do CNES não conseguiu medir.
+    "regiao_tratamento": "Região de Saude - tratamento",
 }
 
 
