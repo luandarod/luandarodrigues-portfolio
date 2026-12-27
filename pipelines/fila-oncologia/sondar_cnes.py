@@ -11,6 +11,7 @@ equipamento, que é o que não dá para adivinhar.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -73,18 +74,53 @@ def sondar(motor: str, arquivo: str, esquema: str) -> bool:
     return True
 
 
+def catalogar(motor: str, arquivo: str, esquema: str) -> dict:
+    """Guarda o que a sonda achou num arquivo, em vez de só no log.
+
+    O visualizador de log do Actions corta passos longos, e o campo de
+    equipamento tem mais opções do que cabe lá. Commitando o catálogo, a
+    próxima pessoa lê com um git pull.
+    """
+    c = Consulta(motor, arquivo, esquema)
+    try:
+        periodo = c.campo_periodo
+    except ErroDoTabnet:
+        periodo = None
+    return {
+        "arquivo": arquivo,
+        "campo_periodo": periodo,
+        "competencias": c.periodos_disponiveis()[:6] if periodo else [],
+        "linhas": [t.strip() for _, t in c.form.selects.get("Linha", [])],
+        "colunas": [t.strip() for _, t in c.form.selects.get("Coluna", [])],
+        "selecoes": {
+            campo: [t.strip() for _, t in opcoes]
+            for campo, opcoes in sorted(c.form.selects.items())
+            if campo.startswith("S") and campo != periodo and len(opcoes) <= 400
+        },
+        "selecoes_grandes": {
+            campo: len(opcoes)
+            for campo, opcoes in sorted(c.form.selects.items())
+            if campo.startswith("S") and len(opcoes) > 400
+        },
+    }
+
+
 def main() -> int:
     esquema = descobrir_esquema()
     print(f"falando com o TabNet por {esquema}", flush=True)
-    achou = False
     for motor, arquivo in CANDIDATOS:
-        if sondar(motor, arquivo, esquema):
-            achou = True
-            break
-    if not achou:
-        print("\nnenhum dos arquivos candidatos abriu; o CNES mudou de caminho", flush=True)
-        return 1
-    return 0
+        if not sondar(motor, arquivo, esquema):
+            continue
+        catalogo = catalogar(motor, arquivo, esquema)
+        destino = Path(__file__).parent / "bruto" / "cnes_campos.json"
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(json.dumps(catalogo, ensure_ascii=False, indent=2),
+                           encoding="utf-8")
+        print(f"\ncatálogo salvo em {destino.name}: "
+              f"{len(catalogo['selecoes'])} campos de seleção", flush=True)
+        return 0
+    print("\nnenhum dos arquivos candidatos abriu; o CNES mudou de caminho", flush=True)
+    return 1
 
 
 if __name__ == "__main__":

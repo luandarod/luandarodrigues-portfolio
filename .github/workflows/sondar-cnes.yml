@@ -3,6 +3,9 @@ name: Sondar o CNES
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   sondar:
     runs-on: ubuntu-latest
@@ -12,3 +15,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: python pipelines/fila-oncologia/sondar_cnes.py
+
+      - name: Guardar o catálogo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pipelines/fila-oncologia/bruto/cnes_campos.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Catálogo de campos do CNES"
+          git pull --rebase origin main
+          git push
